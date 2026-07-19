@@ -7,11 +7,17 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/worlds-packer/">
+    <img src="https://img.shields.io/pypi/v/worlds-packer" alt="PyPI">
+  </a>
   <a href="https://github.com/xzclin/WorldsPacker/blob/master/LICENSE">
     <img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="GPLv3">
   </a>
   <a href="https://www.python.org/downloads/">
     <img src="https://img.shields.io/badge/python-%3E%3D3.10-blue" alt="Python">
+  </a>
+  <a href="https://github.com/xzclin/WorldsPacker">
+    <img src="https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macos-lightgrey" alt="Platform">
   </a>
 </p>
 

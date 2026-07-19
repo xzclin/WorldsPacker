@@ -8,10 +8,23 @@ version = "1.0.0"
 description = "Worlds \u6e38\u620f\u5e73\u53f0 .worlds \u683c\u5f0f\u6587\u4ef6\u751f\u4ea7\u6253\u5305\u52a0\u5bc6\u4e00\u7ad9\u5f0f\u5de5\u5177 | One-stop .worlds packer for Worlds gaming platform"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [
-    { name = "xzclin", email = "xzclin@users.noreply.github.com" },
-]
+authors = [{ name = "xzclin", email = "xzclin@users.noreply.github.com" }]
 license = { text = "GPL-3.0-only" }
+keywords = ["worlds", "packer", "game", "encryption", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment",
+    "Topic :: System :: Archiving :: Packaging",
+    "Topic :: Security :: Cryptography",
+    "Operating System :: OS Independent",
+]
 dependencies = [
     "click>=8.0",
     "cryptography>=41.0",
@@ -27,16 +40,6 @@ Repository = "https://github.com/xzclin/WorldsPacker"
 
 [project.scripts]
 worldspacker = "worlds_packer.cli:cli"
-
-[project.classifiers]
-Development Status = "4 - Beta"
-License = "OSI Approved :: GNU General Public License v3 (GPLv3)"
-Programming Language = ["Python :: 3", "Python :: 3.10", "Python :: 3.11", "Python :: 3.12", "Python :: 3.13", "Python :: 3.14"]
-Topic = ["Games/Entertainment", "System :: Archiving :: Packaging", "Security :: Cryptography"]
-Operating System = ["OS Independent"]
-
-[project.keywords]
-worlds = ["packer", "game", "encryption", "cli", "worlds"]
 
 [tool.setuptools.packages.find]
 include = ["worlds_packer*"]
