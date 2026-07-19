@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "worlds-packer"
+version = "1.0.0"
+description = "Worlds 游戏平台 .worlds 格式文件生产打包加密一站式工具"
+readme = "README.md"
+authors = [
+    { name = "WorldsPacker Team" },
+]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.0",
+    "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+interactive = ["rich>=13.0"]
+keywords = ["worlds", "packer", "game", "encryption", "cli"]
+
+[project.urls]
+Homepage = "https://github.com/example/worlds-packer"
+BugTracker = "https://github.com/example/worlds-packer/issues"
+
+[project.scripts]
+worldspacker = "worlds_packer.cli:cli"
+
+[tool.setuptools.packages.find]
+include = ["worlds_packer*"]
