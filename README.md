@@ -46,26 +46,46 @@ worldspacker
 
 ---
 
-## ⚡ 快速安装
+## ⚡ 下载 & 安装
 
-### 方式一：pip 安装
+### 方式一：pip 安装（推荐）
 
 ```bash
 pip install worldspacker
 ```
 
-### 方式二：源码安装
+> 如果发布到 PyPI 之前，可以先本地安装已构建好的包：
+> ```bash
+> pip install dist/worlds_packer-1.0.0-py3-none-any.whl
+> ```
+
+### 方式二：从 GitHub 克隆
 
 ```bash
-git clone https://github.com/example/worlds-packer.git
+git clone https://github.com/你的用户名/worlds-packer.git
 cd worlds-packer
 pip install -e .
 ```
 
-### 方式三：直接运行
+### 方式三：直接下载压缩包
+
+<a href="dist/worlds_packer-1.0.0.tar.gz">📦 下载 worlds_packer-1.0.0.tar.gz</a>
+
+下载后解压并安装：
 
 ```bash
-pip install click cryptography
+tar -xzf worlds_packer-1.0.0.tar.gz
+cd worlds_packer-1.0.0
+pip install .
+```
+
+### 方式四：绿色免安装（直接运行）
+
+```bash
+# 只需要安装依赖
+pip install click cryptography rich
+
+# 用 python -m 运行
 python -m worlds_packer --help
 ```
 
