@@ -1,10 +1,24 @@
+﻿# Copyright (C) 2026 xzclin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-WorldsPacker — 核心打包 / 解包引擎
+WorldsPacker 鈥?鏍稿績鎵撳寘 / 瑙ｅ寘寮曟搸
 
-负责：
-  - 遍历目录，将所有文件打包为一个 .worlds 文件
-  - 从 .worlds 文件中解包还原目录结构
-  - 支持压缩 + 加密组合
+璐熻矗锛?
+  - 閬嶅巻鐩綍锛屽皢鎵€鏈夋枃浠舵墦鍖呬负涓€涓?.worlds 鏂囦欢
+  - 浠?.worlds 鏂囦欢涓В鍖呰繕鍘熺洰褰曠粨鏋?
+  - 鏀寔鍘嬬缉 + 鍔犲瘑缁勫悎
 """
 
 from __future__ import annotations
@@ -47,10 +61,10 @@ except ImportError:
 
 
 # ======================================================================
-# 压缩 / 解压缩工具
+# 鍘嬬缉 / 瑙ｅ帇缂╁伐鍏?
 # ======================================================================
 def compress_block(data: bytes, algorithm: int) -> bytes:
-    """按指定算法压缩数据块。"""
+    """鎸夋寚瀹氱畻娉曞帇缂╂暟鎹潡銆?""
     if algorithm == COMPRESSION_NONE:
         return data
     elif algorithm == COMPRESSION_ZLIB:
@@ -59,14 +73,14 @@ def compress_block(data: bytes, algorithm: int) -> bytes:
         return lzma.compress(data, preset=6)
     elif algorithm == COMPRESSION_BZ2:
         if not HAS_BZ2:
-            raise RuntimeError("bz2 模块不可用")
+            raise RuntimeError("bz2 妯″潡涓嶅彲鐢?)
         return bz2.compress(data, compresslevel=9)
     else:
-        raise ValueError(f"不支持的压缩算法: {algorithm}")
+        raise ValueError(f"涓嶆敮鎸佺殑鍘嬬缉绠楁硶: {algorithm}")
 
 
 def decompress_block(data: bytes, algorithm: int, unpacked_size: int) -> bytes:
-    """解压缩数据块。"""
+    """瑙ｅ帇缂╂暟鎹潡銆?""
     if algorithm == COMPRESSION_NONE:
         return data
     elif algorithm == COMPRESSION_ZLIB:
@@ -75,17 +89,17 @@ def decompress_block(data: bytes, algorithm: int, unpacked_size: int) -> bytes:
         return lzma.decompress(data)
     elif algorithm == COMPRESSION_BZ2:
         if not HAS_BZ2:
-            raise RuntimeError("bz2 模块不可用")
+            raise RuntimeError("bz2 妯″潡涓嶅彲鐢?)
         return bz2.decompress(data)
     else:
-        raise ValueError(f"不支持的压缩算法: {algorithm}")
+        raise ValueError(f"涓嶆敮鎸佺殑鍘嬬缉绠楁硶: {algorithm}")
 
 
 # ======================================================================
 # WorldsPacker
 # ======================================================================
 class WorldsPacker:
-    """核心打包器。"""
+    """鏍稿績鎵撳寘鍣ㄣ€?""
 
     def __init__(
         self,
@@ -102,30 +116,30 @@ class WorldsPacker:
             self._encryptor = WorldsEncryptor(password)
 
     # ==================================================================
-    # 打包: 目录 → .worlds
+    # 鎵撳寘: 鐩綍 鈫?.worlds
     # ==================================================================
     def pack(self, source_dir: str, output_file: str) -> WorldsHeader:
         """
-        将 source_dir 打包为 .worlds 文件。
+        灏?source_dir 鎵撳寘涓?.worlds 鏂囦欢銆?
 
-        返回写入的 WorldsHeader。
+        杩斿洖鍐欏叆鐨?WorldsHeader銆?
         """
         source = Path(source_dir).resolve()
         if not source.is_dir():
-            raise NotADirectoryError(f"源路径不是目录: {source_dir}")
+            raise NotADirectoryError(f"婧愯矾寰勪笉鏄洰褰? {source_dir}")
 
-        # 1) 收集所有文件入口
+        # 1) 鏀堕泦鎵€鏈夋枃浠跺叆鍙?
         entries: List[WorldsEntry] = []
-        file_data_map: Dict[int, bytes] = {}  # index → 原始文件数据
+        file_data_map: Dict[int, bytes] = {}  # index 鈫?鍘熷鏂囦欢鏁版嵁
         self._collect_entries(source, source, entries, file_data_map)
 
-        # 2) 初始化加密上下文（整个归档使用同一把密钥）
+        # 2) 鍒濆鍖栧姞瀵嗕笂涓嬫枃锛堟暣涓綊妗ｄ娇鐢ㄥ悓涓€鎶婂瘑閽ワ級
         if self.encryption != ENCRYPTION_NONE and self._encryptor:
             self._encryptor.setup(self.encryption)
 
-        # 3) 预处理：对每个文件数据执行压缩和加密（仍在内存中）
+        # 3) 棰勫鐞嗭細瀵规瘡涓枃浠舵暟鎹墽琛屽帇缂╁拰鍔犲瘑锛堜粛鍦ㄥ唴瀛樹腑锛?
         total_unpacked = 0
-        packed_blocks: List[Optional[bytes]] = []  # 每个文件的打包后数据
+        packed_blocks: List[Optional[bytes]] = []  # 姣忎釜鏂囦欢鐨勬墦鍖呭悗鏁版嵁
         entry_enc_infos: List[Optional[WorldsEncryptionInfo]] = []
 
         for idx, entry in enumerate(entries):
@@ -138,13 +152,13 @@ class WorldsPacker:
             entry.unpacked_size = len(raw_data)
             total_unpacked += len(raw_data)
 
-            # 压缩
+            # 鍘嬬缉
             entry.compression = self.compression
             packed = compress_block(raw_data, self.compression)
             entry.packed_size = len(packed)
             entry.checksum = compute_checksum(raw_data)
 
-            # 加密 (对压缩后数据加密)
+            # 鍔犲瘑 (瀵瑰帇缂╁悗鏁版嵁鍔犲瘑)
             if self.encryption != ENCRYPTION_NONE and self._encryptor:
                 packed, enc_info = self._encryptor.encrypt_block(packed)
                 entry.encryption = self.encryption
@@ -155,7 +169,7 @@ class WorldsPacker:
 
             packed_blocks.append(packed)
 
-        # 4) 写入文件
+        # 4) 鍐欏叆鏂囦欢
         header = WorldsHeader(
             compression=self.compression,
             encryption=self.encryption,
@@ -164,16 +178,16 @@ class WorldsPacker:
         )
 
         with open(output_file, "wb") as f:
-            # 头部占位，稍后回填
+            # 澶撮儴鍗犱綅锛岀◢鍚庡洖濉?
             f.write(header.to_bytes())
 
-            # 入口表
+            # 鍏ュ彛琛?
             for entry in entries:
                 f.write(entry.to_bytes())
 
             data_start = f.tell()
 
-            # 写入每个数据块：先写 IV（12 字节），再写密文
+            # 鍐欏叆姣忎釜鏁版嵁鍧楋細鍏堝啓 IV锛?2 瀛楄妭锛夛紝鍐嶅啓瀵嗘枃
             for idx, packed in enumerate(packed_blocks):
                 entry = entries[idx]
                 enc_info = entry_enc_infos[idx]
@@ -181,13 +195,13 @@ class WorldsPacker:
                     continue
                 entry.offset = f.tell()
                 if enc_info is not None:
-                    # 写入该块的 IV
+                    # 鍐欏叆璇ュ潡鐨?IV
                     f.write(enc_info.iv)
                 f.write(packed)
 
             data_end = f.tell()
 
-            # 写入全局加密元信息（仅含盐值）
+            # 鍐欏叆鍏ㄥ眬鍔犲瘑鍏冧俊鎭紙浠呭惈鐩愬€硷級
             if self.encryption != ENCRYPTION_NONE and self._encryptor:
                 global_info = WorldsEncryptionInfo(
                     algorithm=self.encryption,
@@ -195,13 +209,13 @@ class WorldsPacker:
                 )
                 f.write(global_info.to_bytes())
 
-            # 回填头部
+            # 鍥炲～澶撮儴
             header.total_unpacked_size = total_unpacked
             header.total_packed_size = data_end - data_start
             f.seek(0)
             f.write(header.to_bytes())
 
-            # 回填入口表（offset 字段已更新）
+            # 鍥炲～鍏ュ彛琛紙offset 瀛楁宸叉洿鏂帮級
             f.seek(HEADER_SIZE)
             for entry in entries:
                 f.write(entry.to_bytes())
@@ -215,7 +229,7 @@ class WorldsPacker:
         entries: List[WorldsEntry],
         file_data_map: Dict[int, bytes],
     ) -> None:
-        """递归收集文件入口。"""
+        """閫掑綊鏀堕泦鏂囦欢鍏ュ彛銆?""
         for item in sorted(current.iterdir()):
             rel_path = item.relative_to(root).as_posix()
 
@@ -240,58 +254,58 @@ class WorldsPacker:
                 entries.append(entry)
 
     # ==================================================================
-    # 解包: .worlds → 目录
+    # 瑙ｅ寘: .worlds 鈫?鐩綍
     # ==================================================================
     def unpack(self, world_file: str, output_dir: str) -> WorldsHeader:
         """
-        将 .worlds 文件解包到 output_dir。
+        灏?.worlds 鏂囦欢瑙ｅ寘鍒?output_dir銆?
 
-        返回读取的 WorldsHeader。
+        杩斿洖璇诲彇鐨?WorldsHeader銆?
         """
         world_path = Path(world_file).resolve()
         if not world_path.is_file():
-            raise FileNotFoundError(f"文件不存在: {world_file}")
+            raise FileNotFoundError(f"鏂囦欢涓嶅瓨鍦? {world_file}")
 
         out = Path(output_dir).resolve()
         out.mkdir(parents=True, exist_ok=True)
 
         with open(world_path, "rb") as f:
-            # 1) 读头部
+            # 1) 璇诲ご閮?
             header_data = f.read(HEADER_SIZE)
             header = WorldsHeader.from_bytes(header_data)
             header.validate()
 
-            # 2) 读入口表
+            # 2) 璇诲叆鍙ｈ〃
             entries: List[WorldsEntry] = []
             for _ in range(header.entry_count):
                 entry_data = f.read(ENTRY_HEADER_SIZE)
                 entries.append(WorldsEntry.from_bytes(entry_data))
 
-            # 3) 尝试读尾部加密信息，并建立解密上下文
+            # 3) 灏濊瘯璇诲熬閮ㄥ姞瀵嗕俊鎭紝骞跺缓绔嬭В瀵嗕笂涓嬫枃
             if header.encryption != ENCRYPTION_NONE and self._encryptor:
                 f.seek(-WorldsEncryptionInfo.SERIALIZED_SIZE, os.SEEK_END)
                 enc_raw = f.read(WorldsEncryptionInfo.SERIALIZED_SIZE)
                 global_enc_info = WorldsEncryptionInfo.from_bytes(enc_raw)
                 self._encryptor.setup_from_info(global_enc_info)
 
-            # 4) 还原每个入口
+            # 4) 杩樺師姣忎釜鍏ュ彛
             for entry in entries:
                 target = (out / entry.name).resolve()
                 if entry.is_directory:
                     target.mkdir(parents=True, exist_ok=True)
                     continue
 
-                # 确保父目录存在
+                # 纭繚鐖剁洰褰曞瓨鍦?
                 target.parent.mkdir(parents=True, exist_ok=True)
 
-                # 读数据：先读 IV（如加密），再读密文
+                # 璇绘暟鎹細鍏堣 IV锛堝鍔犲瘑锛夛紝鍐嶈瀵嗘枃
                 f.seek(entry.offset)
                 iv: Optional[bytes] = None
                 if entry.encryption != ENCRYPTION_NONE:
                     iv = f.read(12)
                 raw_packed = f.read(entry.packed_size)
 
-                # 解密
+                # 瑙ｅ瘑
                 data = raw_packed
                 if entry.encryption != ENCRYPTION_NONE and self._encryptor:
                     block_info = WorldsEncryptionInfo(
@@ -300,25 +314,25 @@ class WorldsPacker:
                     )
                     data = self._encryptor.decrypt_block(data, block_info)
 
-                # 解压缩
+                # 瑙ｅ帇缂?
                 unpacked = decompress_block(
                     data, entry.compression, entry.unpacked_size
                 )
 
                 target.write_bytes(unpacked)
-                # 还原权限
+                # 杩樺師鏉冮檺
                 target.chmod(entry.mode)
 
         return header
 
     # ==================================================================
-    # 信息查看
+    # 淇℃伅鏌ョ湅
     # ==================================================================
     def info(self, world_file: str) -> dict:
-        """读取 .worlds 文件信息，返回字典。"""
+        """璇诲彇 .worlds 鏂囦欢淇℃伅锛岃繑鍥炲瓧鍏搞€?""
         world_path = Path(world_file).resolve()
         if not world_path.is_file():
-            raise FileNotFoundError(f"文件不存在: {world_file}")
+            raise FileNotFoundError(f"鏂囦欢涓嶅瓨鍦? {world_file}")
 
         with open(world_path, "rb") as f:
             header_data = f.read(HEADER_SIZE)
@@ -358,3 +372,4 @@ class WorldsPacker:
             "timestamp": header.timestamp,
             "files": file_list,
         }
+

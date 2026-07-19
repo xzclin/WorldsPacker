@@ -1,10 +1,24 @@
+﻿# Copyright (C) 2026 xzclin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-WorldsPacker — 数据模型定义
+WorldsPacker 鈥?鏁版嵁妯″瀷瀹氫箟
 
-定义 .worlds 二进制格式的:
-  - 文件头部 (WorldsHeader)
-  - 文件入口 (WorldsEntry)
-  - 加密信息 (WorldsEncryptionInfo)
+瀹氫箟 .worlds 浜岃繘鍒舵牸寮忕殑:
+  - 鏂囦欢澶撮儴 (WorldsHeader)
+  - 鏂囦欢鍏ュ彛 (WorldsEntry)
+  - 鍔犲瘑淇℃伅 (WorldsEncryptionInfo)
 """
 
 from __future__ import annotations
@@ -30,11 +44,11 @@ from .constants import (
 
 
 # ======================================================================
-# 文件头部
+# 鏂囦欢澶撮儴
 # ======================================================================
 @dataclass
 class WorldsHeader:
-    """.worlds 文件头部 — 固定 64 字节"""
+    """.worlds 鏂囦欢澶撮儴 鈥?鍥哄畾 64 瀛楄妭"""
 
     magic: bytes = WORLDS_MAGIC                     # 4B
     version_major: int = WORLDS_VERSION_MAJOR       # 1B
@@ -50,7 +64,7 @@ class WorldsHeader:
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "WorldsHeader":
-        """从原始字节解析头部。"""
+        """浠庡師濮嬪瓧鑺傝В鏋愬ご閮ㄣ€?""
         (
             magic,
             ver_maj,
@@ -79,7 +93,7 @@ class WorldsHeader:
         )
 
     def to_bytes(self) -> bytes:
-        """将头部序列化为 64 字节。"""
+        """灏嗗ご閮ㄥ簭鍒楀寲涓?64 瀛楄妭銆?""
         return struct.pack(
             "<4sBBBB I QQ Q I 24s",
             self.magic,
@@ -96,10 +110,10 @@ class WorldsHeader:
         )
 
     def validate(self) -> None:
-        """校验头部合法性。"""
+        """鏍￠獙澶撮儴鍚堟硶鎬с€?""
         if self.magic != WORLDS_MAGIC:
             raise ValueError(
-                f"无效魔数: {self.magic!r}，期望 {WORLDS_MAGIC!r}"
+                f"鏃犳晥榄旀暟: {self.magic!r}锛屾湡鏈?{WORLDS_MAGIC!r}"
             )
 
     @property
@@ -108,11 +122,11 @@ class WorldsHeader:
 
 
 # ======================================================================
-# 文件入口（每个文件/目录一条）
+# 鏂囦欢鍏ュ彛锛堟瘡涓枃浠?鐩綍涓€鏉★級
 # ======================================================================
 @dataclass
 class WorldsEntry:
-    """文件入口 — 固定 128 字节"""
+    """鏂囦欢鍏ュ彛 鈥?鍥哄畾 128 瀛楄妭"""
 
     entry_type: int = ENTRY_TYPE_FILE               # 1B
     compression: int = COMPRESSION_NONE             # 1B
@@ -120,16 +134,16 @@ class WorldsEntry:
     reserved_1: int = 0                             # 1B
     unpacked_size: int = 0                          # 8B, uint64 LE
     packed_size: int = 0                            # 8B, uint64 LE
-    offset: int = 0                                 # 8B, uint64 LE — 数据区偏移
-    checksum: int = 0                               # 8B, uint64 LE — xxHash / CRC64
-    mode: int = 0o644                               # 2B, 文件权限
+    offset: int = 0                                 # 8B, uint64 LE 鈥?鏁版嵁鍖哄亸绉?
+    checksum: int = 0                               # 8B, uint64 LE 鈥?xxHash / CRC64
+    mode: int = 0o644                               # 2B, 鏂囦欢鏉冮檺
     name_length: int = 0                            # 2B, uint16 LE
-    name: str = ""                                  # 变长，最大 64 字节 (含 \0)
+    name: str = ""                                  # 鍙橀暱锛屾渶澶?64 瀛楄妭 (鍚?\0)
     reserved_2: bytes = field(default_factory=lambda: b"\x00" * 24)  # 24B
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "WorldsEntry":
-        """从 128 字节解析入口。"""
+        """浠?128 瀛楄妭瑙ｆ瀽鍏ュ彛銆?""
         (
             etype,
             comp,
@@ -142,8 +156,8 @@ class WorldsEntry:
             mode,
             name_len,
         ) = struct.unpack_from("<BBBB QQQQ H H", data, 0)
-        name_bytes = data[40:104]  # 固定字段共 40 字节，之后 64 字节为文件名
-        # 以 \0 截断
+        name_bytes = data[40:104]  # 鍥哄畾瀛楁鍏?40 瀛楄妭锛屼箣鍚?64 瀛楄妭涓烘枃浠跺悕
+        # 浠?\0 鎴柇
         null_pos = name_bytes.find(b"\x00")
         if null_pos >= 0:
             name = name_bytes[:null_pos].decode("utf-8", errors="replace")
@@ -166,7 +180,7 @@ class WorldsEntry:
         )
 
     def to_bytes(self) -> bytes:
-        """序列化为 128 字节。"""
+        """搴忓垪鍖栦负 128 瀛楄妭銆?""
         name_encoded = self.name.encode("utf-8")[:63]
         name_bytes = name_encoded + b"\x00" * (64 - len(name_encoded))
         return struct.pack(
@@ -195,11 +209,11 @@ class WorldsEntry:
 
 
 # ======================================================================
-# 加密信息 (写在数据区尾部)
+# 鍔犲瘑淇℃伅 (鍐欏湪鏁版嵁鍖哄熬閮?
 # ======================================================================
 @dataclass
 class WorldsEncryptionInfo:
-    """加密元信息 — 写入数据区末尾"""
+    """鍔犲瘑鍏冧俊鎭?鈥?鍐欏叆鏁版嵁鍖烘湯灏?""
 
     algorithm: int = 0                              # 1B
     key_salt: bytes = b""                           # 16B
@@ -207,11 +221,11 @@ class WorldsEncryptionInfo:
     auth_tag: bytes = b""                           # 16B (GCM / ChaCha20-Poly1305)
     padding: int = 0                                # 1B
 
-    # 序列化后的总长度
+    # 搴忓垪鍖栧悗鐨勬€婚暱搴?
     SERIALIZED_SIZE = 50
 
     def to_bytes(self) -> bytes:
-        """序列化为 50 字节。"""
+        """搴忓垪鍖栦负 50 瀛楄妭銆?""
         salt = self.key_salt.ljust(16, b"\x00")[:16]
         iv = self.iv.ljust(16, b"\x00")[:16]
         tag = self.auth_tag.ljust(16, b"\x00")[:16]
@@ -226,7 +240,7 @@ class WorldsEncryptionInfo:
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "WorldsEncryptionInfo":
-        """从 50 字节解析。"""
+        """浠?50 瀛楄妭瑙ｆ瀽銆?""
         alg, salt, iv, tag, pad = struct.unpack_from(
             "<B 16s 16s 16s B", data, 0
         )
@@ -240,13 +254,14 @@ class WorldsEncryptionInfo:
 
 
 # ======================================================================
-# 辅助函数
+# 杈呭姪鍑芥暟
 # ======================================================================
 def make_timestamp() -> int:
-    """返回当前 Unix 时间戳（纳秒精度）。"""
+    """杩斿洖褰撳墠 Unix 鏃堕棿鎴筹紙绾崇绮惧害锛夈€?""
     return time.time_ns()
 
 
 def compute_checksum(data: bytes) -> int:
-    """计算数据的 64 位校验和（内置 hash + 截断）。"""
+    """璁＄畻鏁版嵁鐨?64 浣嶆牎楠屽拰锛堝唴缃?hash + 鎴柇锛夈€?""
     return hash(data) & 0xFFFFFFFFFFFFFFFF
+

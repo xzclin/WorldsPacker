@@ -1,6 +1,31 @@
 # WorldsPacker
 
-**WorldsPacker** 是一款专为 **Worlds 游戏平台** 设计的 `.worlds` 格式文件生产打包加密一站式 CLI 工具。
+<h1 align="center">🌍 WorldsPacker</h1>
+<p align="center">
+  <em>Worlds 游戏平台 · .worlds 格式文件生产打包加密一站式工具</em><br>
+  <em>One-stop tool for producing, packaging, and encrypting .worlds files for the Worlds gaming platform</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/xzclin/WorldsPacker/blob/master/LICENSE">
+    <img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="GPLv3">
+  </a>
+  <a href="https://www.python.org/downloads/">
+    <img src="https://img.shields.io/badge/python-%3E%3D3.10-blue" alt="Python">
+  </a>
+</p>
+
+---
+
+**Languages / 语言：**
+- [🇨🇳 中文](#-worldspacker--)
+- [🇬🇧 English](#-worldspacker---english)
+
+---
+
+# 🇨🇳 WorldsPacker 中文文档
+
+**WorldsPacker** 是一款专为 **Worlds 游戏平台** 设计的 `.worlds` 格式文件生产、打包、加密一站式 CLI 工具。
 
 ---
 
@@ -12,7 +37,7 @@
 worldspacker
 ```
 
-交互模式会一步一步引导你完成所有操作——选目录、选压缩、设密码，全程菜单化操作，跟手机 App 一样简单。
+交互模式会一步一步引导你完成所有操作——选目录、选压缩、设密码，全程菜单化操作。
 
 ```
 ╭──────────────────────── [M] 主菜单 ─────────────────────────╮
@@ -25,8 +50,6 @@ worldspacker
 │                                                              │
 │  q    退出             退出程序                              │
 ╰──────────────────────────────────────────────────────────────╯
-
--> 请选择操作 (1):
 ```
 
 ---
@@ -48,30 +71,29 @@ worldspacker
 
 ## ⚡ 下载 & 安装
 
-### 方式一：pip 安装（推荐）
+### 方式一：pip 安装
 
 ```bash
 pip install worldspacker
 ```
 
-> 如果发布到 PyPI 之前，可以先本地安装已构建好的包：
-> ```bash
-> pip install dist/worlds_packer-1.0.0-py3-none-any.whl
-> ```
+尚未发布到 PyPI 时，可先本地安装已构建好的包：
+
+```bash
+pip install dist/worlds_packer-1.0.0-py3-none-any.whl
+```
 
 ### 方式二：从 GitHub 克隆
 
 ```bash
-git clone https://github.com/你的用户名/worlds-packer.git
-cd worlds-packer
+git clone https://github.com/xzclin/WorldsPacker.git
+cd WorldsPacker
 pip install -e .
 ```
 
 ### 方式三：直接下载压缩包
 
-<a href="dist/worlds_packer-1.0.0.tar.gz">📦 下载 worlds_packer-1.0.0.tar.gz</a>
-
-下载后解压并安装：
+下载 [worlds_packer-1.0.0.tar.gz](dist/worlds_packer-1.0.0.tar.gz)：
 
 ```bash
 tar -xzf worlds_packer-1.0.0.tar.gz
@@ -79,13 +101,10 @@ cd worlds_packer-1.0.0
 pip install .
 ```
 
-### 方式四：绿色免安装（直接运行）
+### 方式四：绿色免安装
 
 ```bash
-# 只需要安装依赖
 pip install click cryptography rich
-
-# 用 python -m 运行
 python -m worlds_packer --help
 ```
 
@@ -95,15 +114,11 @@ python -m worlds_packer --help
 
 ### 🎮 交互模式（小白推荐）
 
-不需要记任何参数，直接运行：
-
 ```bash
 worldspacker
 ```
 
-然后根据菜单选择操作，按提示一步步完成即可。
-
-### ⌨️ 命令行模式（高手专用）
+### ⌨️ 命令行模式
 
 #### 打包目录为 `.worlds`
 
@@ -111,112 +126,72 @@ worldspacker
 # 基本打包
 worldspacker pack ./my_game my_game.worlds
 
-# 使用 Zlib 压缩
-worldspacker pack ./my_game my_game.worlds -c zlib
+# Zlib 压缩 + AES-256 加密
+worldspacker pack ./my_game my_game.worlds -c zlib -e aes-256 -p "密码"
 
-# 使用 LZMA 压缩 + AES-256 加密
-worldspacker pack ./my_game my_game.worlds -c lzma -e aes-256 -p "your-password"
-
-# 使用 ChaCha20 加密
-worldspacker pack ./my_game my_game.worlds -e chacha20 -p "your-password"
+# 仅加密（不压缩）
+worldspacker pack ./my_game my_game.worlds -c none -e chacha20 -p "密码"
 ```
 
-### 解包 `.worlds`
+#### 解包
 
 ```bash
-# 解包未加密文件
+# 未加密
 worldspacker unpack my_game.worlds ./output_dir
 
-# 解包加密文件
-worldspacker unpack my_game.worlds ./output_dir -p "your-password"
+# 加密文件需提供密码
+worldspacker unpack my_game.worlds ./output_dir -p "密码"
 ```
 
-### 查看文件信息
+#### 查看文件信息
 
 ```bash
 worldspacker info my_game.worlds
 ```
 
-输出示例：
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  WorldsPacker — .worlds 文件信息
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  文件路径:     my_game.worlds
-  文件大小:     1.5 MiB
-  格式版本:     v1.0
-  压缩算法:     zlib
-  加密算法:     aes-256
-  入口数量:     42
-  原始总大小:   12.3 MiB
-  打包总大小:   1.5 MiB
-  时间戳:       1752873600000000000
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  文件列表:
-  类型   压缩比     原始大小      打包大小      文件名
-  ────   ────────   ──────────   ──────────   ────────────────────
-  📁     -          0 B          0 B          assets/
-  📄     12.5%      1.2 MiB      153.6 KiB    assets/logo.png
-  📄     45.2%      3.5 MiB      1.6 MiB      assets/map.bin
-  ...
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-### 加密/解密已有文件
+#### 加密/解密已有文件
 
 ```bash
-# 加密
-worldspacker encrypt my_game.worlds -p "your-password" -a aes-256
+# 加密已有文件
+worldspacker encrypt my_game.worlds -p "密码" -a aes-256
 
-# 解密
-worldspacker decrypt my_game.worlds -p "your-password"
+# 解密已有文件
+worldspacker decrypt my_game.worlds -p "密码"
 
 # 输出到新文件
-worldspacker encrypt my_game.worlds -p "your-password" -o my_game_encrypted.worlds
+worldspacker encrypt my_game.worlds -p "密码" -o encrypted.worlds
 ```
 
 ---
 
-## 📁 .worlds 二进制格式说明
+## 📁 .worlds 二进制格式
 
 ```
-┌─────────────────────────────────────────────┐
-│  文件头部 (Header) — 64 字节                 │
-│  ├─ 魔数        "WRLD" (4B)                 │
-│  ├─ 版本        主版本/次版本 (2B)           │
-│  ├─ 压缩算法    1B                          │
-│  ├─ 加密算法    1B                          │
-│  ├─ 入口数量    uint32 (4B)                 │
-│  ├─ 原始总大小  uint64 (8B)                 │
-│  ├─ 打包总大小  uint64 (8B)                 │
-│  ├─ 时间戳      uint64 (8B)                 │
-│  ├─ 标志位      uint32 (4B)                 │
-│  └─ 保留字段    24B                         │
-├─────────────────────────────────────────────┤
-│  文件入口表 (Entry Table) — 每个 128 字节     │
-│  ├─ 入口类型    1B                          │
-│  ├─ 压缩算法    1B                          │
-│  ├─ 加密算法    1B                          │
-│  ├─ 原始大小    uint64 (8B)                 │
-│  ├─ 打包大小    uint64 (8B)                 │
-│  ├─ 数据偏移    uint64 (8B)                 │
-│  ├─ 校验和      uint64 (8B)                 │
-│  ├─ 权限        2B                          │
-│  ├─ 名称长度    2B                          │
-│  ├─ 文件名      64 字节 (UTF-8)             │
-│  └─ 保留字段    20B                         │
-├─────────────────────────────────────────────┤
-│  数据区 (Data Blocks)                        │
-│  └─ 每个文件: [加密数据] / [压缩数据] / [原始] │
-├─────────────────────────────────────────────┤
-│  加密元信息 (Encryption Info) — 50 字节      │
-│  ├─ 算法        1B                          │
-│  ├─ 盐值        16B                         │
-│  ├─ 初始化向量  16B                         │
-│  ├─ 认证标签    16B                         │
-│  └─ 填充        1B                          │
-└─────────────────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│  Header (64 bytes)                       │
+│  ├─ Magic       "WRLD" (4B)             │
+│  ├─ Version     2B                      │
+│  ├─ Compression 1B                      │
+│  ├─ Encryption  1B                      │
+│  ├─ Entry Count uint32 (4B)             │
+│  ├─ Total Sizes uint64 x2 (16B)         │
+│  ├─ Timestamp   uint64 (8B)             │
+│  ├─ Flags       uint32 (4B)             │
+│  └─ Reserved    24B                     │
+├──────────────────────────────────────────┤
+│  Entry Table (128 bytes each)            │
+│  ├─ Type / Compression / Encryption      │
+│  ├─ Sizes / Offset / Checksum            │
+│  ├─ Mode / Name Length                   │
+│  ├─ Filename (64 bytes, UTF-8)           │
+│  └─ Reserved                             │
+├──────────────────────────────────────────┤
+│  Data Blocks                             │
+│  └─ Each file: [IV] [Ciphertext]         │
+├──────────────────────────────────────────┤
+│  Encryption Info (50 bytes)              │
+│  └─ Algorithm / Salt / IV / Auth Tag     │
+└──────────────────────────────────────────┘
 ```
 
 ---
@@ -224,34 +199,190 @@ worldspacker encrypt my_game.worlds -p "your-password" -o my_game_encrypted.worl
 ## 🧪 完整示例
 
 ```bash
-# 1. 创建测试目录
+# 1. 准备游戏目录
 mkdir -p my_game/assets
-echo "hello world" > my_game/readme.txt
-echo "game data" > my_game/assets/data.bin
+echo "Hello World" > my_game/readme.txt
 
-# 2. 打包
+# 2. 打包（压缩 + 加密）
 worldspacker pack my_game my_game.worlds -c zlib -e aes-256 -p "pass123"
 
 # 3. 查看信息
 worldspacker info my_game.worlds
 
 # 4. 解包到新目录
-worldspacker unpack my_game.worlds ./my_game_extracted -p "pass123"
-
-# 5. 验证内容一致
-diff -r my_game my_game_extracted
+worldspacker unpack my_game.worlds ./extracted -p "pass123"
 ```
 
 ---
 
 ## 📦 依赖
 
-- **Python ≥ 3.10**
-- **click** — CLI 框架
-- **cryptography** — 加密库（AES-GCM / ChaCha20-Poly1305）
+- Python >= 3.10
+- click >= 8.0
+- cryptography >= 41.0
+- rich >= 13.0（仅交互模式需要）
 
 ---
 
 ## 📄 许可证
 
-MIT License © 2026 WorldsPacker Team
+本项目基于 **GNU General Public License v3.0 (GPL-3.0)** 开源。
+
+Copyright © 2026 xzclin
+
+---
+
+---
+
+# 🇬🇧 WorldsPacker - English
+
+**WorldsPacker** is a one-stop CLI tool designed for the **Worlds gaming platform** to produce, package, and encrypt `.worlds` format files.
+
+---
+
+## 🎯 Beginner-Friendly Interactive Mode
+
+**No commands to remember!** Just run `worldspacker` to enter the interactive menu:
+
+```bash
+worldspacker
+```
+
+The guided wizard walks you through every step — select directory, choose compression, set password — all menu-driven.
+
+```
+╭──────────────────────── [M] Main Menu ───────────────────────╮
+│                                                                │
+│  1    [P]  Pack      Package game dir into .worlds            │
+│  2    [X]  Unpack    Extract .worlds to directory             │
+│  3    [E]  Encrypt   Encrypt existing .worlds                 │
+│  4    [D]  Decrypt   Decrypt existing .worlds                 │
+│  5    [i]  Info      View .worlds file details                │
+│                                                                │
+│  q    Quit           Exit the program                         │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 🎮 **Interactive Mode** | Menu-driven wizard, no command memorization needed |
+| 📦 **Pack** | Package game directory into `.worlds` format |
+| 📂 **Unpack** | Extract `.worlds` files back to directory structure |
+| 🔒 **Encrypt** | AES-128-GCM / AES-256-GCM / ChaCha20-Poly1305 |
+| 🔓 **Decrypt** | Decrypt protected `.worlds` files |
+| 📋 **Info** | View metadata and file listing inside `.worlds` |
+| 📉 **Compression** | Zlib / LZMA / BZip2 algorithms |
+| 🔑 **Key Derivation** | PBKDF2-HMAC-SHA256 for secure key generation |
+
+---
+
+## ⚡ Installation
+
+### Option 1: pip install
+
+```bash
+pip install worldspacker
+```
+
+Or install from local wheel:
+
+```bash
+pip install dist/worlds_packer-1.0.0-py3-none-any.whl
+```
+
+### Option 2: Clone from GitHub
+
+```bash
+git clone https://github.com/xzclin/WorldsPacker.git
+cd WorldsPacker
+pip install -e .
+```
+
+### Option 3: Download source tarball
+
+Download [worlds_packer-1.0.0.tar.gz](dist/worlds_packer-1.0.0.tar.gz):
+
+```bash
+tar -xzf worlds_packer-1.0.0.tar.gz
+cd worlds_packer-1.0.0
+pip install .
+```
+
+### Option 4: Zero-install (run directly)
+
+```bash
+pip install click cryptography rich
+python -m worlds_packer --help
+```
+
+---
+
+## 🚀 Usage
+
+### Interactive Mode (recommended for beginners)
+
+```bash
+worldspacker
+```
+
+### CLI Mode
+
+#### Pack a directory
+
+```bash
+# Basic pack
+worldspacker pack ./my_game my_game.worlds
+
+# With compression + encryption
+worldspacker pack ./my_game my_game.worlds -c zlib -e aes-256 -p "your-password"
+
+# Encryption only (no compression)
+worldspacker pack ./my_game my_game.worlds -c none -e chacha20 -p "your-password"
+```
+
+#### Unpack
+
+```bash
+# Unencrypted
+worldspacker unpack my_game.worlds ./output_dir
+
+# Encrypted
+worldspacker unpack my_game.worlds ./output_dir -p "your-password"
+```
+
+#### View info
+
+```bash
+worldspacker info my_game.worlds
+```
+
+#### Encrypt / Decrypt existing files
+
+```bash
+worldspacker encrypt my_game.worlds -p "your-password" -a aes-256
+worldspacker decrypt my_game.worlds -p "your-password"
+worldspacker encrypt my_game.worlds -p "your-password" -o encrypted.worlds
+```
+
+---
+
+## 📦 Dependencies
+
+- Python >= 3.10
+- click >= 8.0
+- cryptography >= 41.0
+- rich >= 13.0 (interactive mode only)
+
+---
+
+## 📄 License
+
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+
+Copyright © 2026 xzclin
+
+See the [LICENSE](LICENSE) file for details.

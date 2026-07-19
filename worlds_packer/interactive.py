@@ -1,8 +1,22 @@
+﻿# Copyright (C) 2026 xzclin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-WorldsPacker — 交互式 CLI 引导模式
+WorldsPacker 鈥?浜や簰寮?CLI 寮曞妯″紡
 
-专为小白设计的傻瓜式操作界面，由 rich 强力驱动。
-直接运行 worldspacker 不加任何参数即可进入本模式。
+涓撲负灏忕櫧璁捐鐨勫偦鐡滃紡鎿嶄綔鐣岄潰锛岀敱 rich 寮哄姏椹卞姩銆?
+鐩存帴杩愯 worldspacker 涓嶅姞浠讳綍鍙傛暟鍗冲彲杩涘叆鏈ā寮忋€?
 """
 
 from __future__ import annotations
@@ -13,7 +27,7 @@ import shutil
 from pathlib import Path
 from typing import Optional
 
-# ─── Windows GBK 编码兼容 ──────────────────────────────────────────────
+# 鈹€鈹€鈹€ Windows GBK 缂栫爜鍏煎 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 if sys.platform == "win32":
     import io
     for _stream_name in ("stdin", "stdout", "stderr"):
@@ -58,7 +72,7 @@ console = Console(emoji=False, safe_box=True, highlight=False)
 
 
 # ======================================================================
-# 工具函数
+# 宸ュ叿鍑芥暟
 # ======================================================================
 def _fmt_size(size: int) -> str:
     for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
@@ -69,142 +83,142 @@ def _fmt_size(size: int) -> str:
 
 
 def _find_worlds_files() -> list[Path]:
-    """扫描当前目录下所有 .worlds 文件。"""
+    """鎵弿褰撳墠鐩綍涓嬫墍鏈?.worlds 鏂囦欢銆?""
     return sorted(Path.cwd().glob("*.worlds"))
 
 
 def _find_directories() -> list[Path]:
-    """扫描当前目录下所有子目录（排除隐藏目录）。"""
+    """鎵弿褰撳墠鐩綍涓嬫墍鏈夊瓙鐩綍锛堟帓闄ら殣钘忕洰褰曪級銆?""
     return sorted(
         p for p in Path.cwd().iterdir() if p.is_dir() and not p.name.startswith(".")
     )
 
 
 def _clear_screen():
-    """清屏。"""
+    """娓呭睆銆?""
     os.system("cls" if os.name == "nt" else "clear")
 
 
 # ======================================================================
-# 欢迎界面
+# 娆㈣繋鐣岄潰
 # ======================================================================
 def show_welcome():
-    """显示欢迎横幅。"""
+    """鏄剧ず娆㈣繋妯箙銆?""
     _clear_screen()
     welcome = Panel(
         Text.from_markup(
             "[bold cyan][W] WorldsPacker[/] [yellow]v" + __version__ + "[/]\n\n"
-            "[white]Worlds 游戏平台 · .worlds 格式文件\n"
-            "生产 · 打包 · 加密 · 一站式工具[/]\n\n"
-            "[dim][!] 输入数字选择功能，随时输入 [bold]q[/] 退出[/]"
+            "[white]Worlds 娓告垙骞冲彴 路 .worlds 鏍煎紡鏂囦欢\n"
+            "鐢熶骇 路 鎵撳寘 路 鍔犲瘑 路 涓€绔欏紡宸ュ叿[/]\n\n"
+            "[dim][!] 杈撳叆鏁板瓧閫夋嫨鍔熻兘锛岄殢鏃惰緭鍏?[bold]q[/] 閫€鍑篬/]"
         ),
         box=box.ROUNDED,
         border_style="cyan",
         padding=(1, 4),
-        title="[bold]>> 欢迎使用[/]",
+        title="[bold]>> 娆㈣繋浣跨敤[/]",
     )
     console.print(welcome)
     console.print()
 
 
 # ======================================================================
-# 主菜单
+# 涓昏彍鍗?
 # ======================================================================
 def show_main_menu() -> str:
-    """显示主菜单，返回用户选择。"""
+    """鏄剧ず涓昏彍鍗曪紝杩斿洖鐢ㄦ埛閫夋嫨銆?""
     worlds_files = _find_worlds_files()
     dirs = _find_directories()
 
     menu = Table(box=box.SIMPLE, border_style="bright_blue", padding=(0, 2))
-    menu.add_column("[bold]编号[/]", style="yellow", width=6)
-    menu.add_column("[bold]功能[/]", style="cyan", width=20)
-    menu.add_column("[bold]说明[/]", style="white")
+    menu.add_column("[bold]缂栧彿[/]", style="yellow", width=6)
+    menu.add_column("[bold]鍔熻兘[/]", style="cyan", width=20)
+    menu.add_column("[bold]璇存槑[/]", style="white")
 
-    menu.add_row(" 1", "[P]  打包", "将游戏目录打包为 .worlds 文件")
-    menu.add_row(" 2", "[X]  解包", "将 .worlds 文件解包到目录")
-    menu.add_row(" 3", "[E]  加密", "加密已有的 .worlds 文件")
-    menu.add_row(" 4", "[D]  解密", "解密已有的 .worlds 文件")
-    menu.add_row(" 5", "[i]  查看信息", "查看 .worlds 文件的详细信息")
+    menu.add_row(" 1", "[P]  鎵撳寘", "灏嗘父鎴忕洰褰曟墦鍖呬负 .worlds 鏂囦欢")
+    menu.add_row(" 2", "[X]  瑙ｅ寘", "灏?.worlds 鏂囦欢瑙ｅ寘鍒扮洰褰?)
+    menu.add_row(" 3", "[E]  鍔犲瘑", "鍔犲瘑宸叉湁鐨?.worlds 鏂囦欢")
+    menu.add_row(" 4", "[D]  瑙ｅ瘑", "瑙ｅ瘑宸叉湁鐨?.worlds 鏂囦欢")
+    menu.add_row(" 5", "[i]  鏌ョ湅淇℃伅", "鏌ョ湅 .worlds 鏂囦欢鐨勮缁嗕俊鎭?)
     menu.add_row("", "", "")
-    menu.add_row(" q", "[red]退出[/]", "退出程序")
+    menu.add_row(" q", "[red]閫€鍑篬/]", "閫€鍑虹▼搴?)
 
-    console.print(Panel(menu, title="[bold][M] 主菜单[/]", border_style="bright_blue"))
+    console.print(Panel(menu, title="[bold][M] 涓昏彍鍗昜/]", border_style="bright_blue"))
 
-    # 如果当前目录有 .worlds 文件，提示
+    # 濡傛灉褰撳墠鐩綍鏈?.worlds 鏂囦欢锛屾彁绀?
     if worlds_files:
         console.print(
-            f"\n[dim][*] 当前目录发现 [yellow]{len(worlds_files)}[/] 个 .worlds 文件[/]"
+            f"\n[dim][*] 褰撳墠鐩綍鍙戠幇 [yellow]{len(worlds_files)}[/] 涓?.worlds 鏂囦欢[/]"
         )
     if dirs:
-        console.print(f"[dim][D] 当前目录有 [yellow]{len(dirs)}[/] 个子目录[/]")
+        console.print(f"[dim][D] 褰撳墠鐩綍鏈?[yellow]{len(dirs)}[/] 涓瓙鐩綍[/]")
 
     console.print()
-    return Prompt.ask("[bold]-> 请选择操作[/]", default="1")
+    return Prompt.ask("[bold]-> 璇烽€夋嫨鎿嶄綔[/]", default="1")
 
 
 # ======================================================================
-# 步骤引导：选择目录 / 文件
+# 姝ラ寮曞锛氶€夋嫨鐩綍 / 鏂囦欢
 # ======================================================================
-def _pick_directory(prompt_text: str = "请选择要打包的目录") -> Optional[Path]:
-    """让用户从当前目录的子目录中选择，或手动输入路径。"""
+def _pick_directory(prompt_text: str = "璇烽€夋嫨瑕佹墦鍖呯殑鐩綍") -> Optional[Path]:
+    """璁╃敤鎴蜂粠褰撳墠鐩綍鐨勫瓙鐩綍涓€夋嫨锛屾垨鎵嬪姩杈撳叆璺緞銆?""
     dirs = _find_directories()
 
     console.print(f"\n[bold]{prompt_text}[/]")
 
     if dirs:
         table = Table(box=box.SIMPLE, border_style="green")
-        table.add_column("编号", style="yellow", width=6)
-        table.add_column("目录名", style="cyan")
-        table.add_column("大小", justify="right")
+        table.add_column("缂栧彿", style="yellow", width=6)
+        table.add_column("鐩綍鍚?, style="cyan")
+        table.add_column("澶у皬", justify="right")
         for i, d in enumerate(dirs, 1):
-            # 估算目录大小
+            # 浼扮畻鐩綍澶у皬
             total_size = sum(
                 f.stat().st_size for f in d.rglob("*") if f.is_file()
             )
             table.add_row(str(i), d.name, _fmt_size(total_size))
         console.print(table)
-        console.print("[dim]也可以直接输入路径[/]")
+        console.print("[dim]涔熷彲浠ョ洿鎺ヨ緭鍏ヨ矾寰刐/]")
 
     choice = Prompt.ask(
-        "[bold]-> 输入编号或路径[/]",
+        "[bold]-> 杈撳叆缂栧彿鎴栬矾寰刐/]",
         default="1" if dirs else "",
     )
 
-    # 尝试匹配编号
+    # 灏濊瘯鍖归厤缂栧彿
     if choice.isdigit():
         idx = int(choice) - 1
         if 0 <= idx < len(dirs):
             return dirs[idx]
 
-    # 作为路径处理
+    # 浣滀负璺緞澶勭悊
     p = Path(choice).resolve()
     if p.is_dir():
         return p
-    console.print(f"[red]x 路径不存在或不是目录: {choice}[/]")
+    console.print(f"[red]x 璺緞涓嶅瓨鍦ㄦ垨涓嶆槸鐩綍: {choice}[/]")
     return None
 
 
 def _pick_worlds_file(
-    prompt_text: str = "请选择 .worlds 文件",
+    prompt_text: str = "璇烽€夋嫨 .worlds 鏂囦欢",
     must_exist: bool = True,
 ) -> Optional[Path]:
-    """让用户从当前目录的 .worlds 文件中选择，或手动输入路径。"""
+    """璁╃敤鎴蜂粠褰撳墠鐩綍鐨?.worlds 鏂囦欢涓€夋嫨锛屾垨鎵嬪姩杈撳叆璺緞銆?""
     files = _find_worlds_files()
 
     console.print(f"\n[bold]{prompt_text}[/]")
 
     if files:
         table = Table(box=box.SIMPLE, border_style="green")
-        table.add_column("编号", style="yellow", width=6)
-        table.add_column("文件名", style="cyan")
-        table.add_column("大小", justify="right")
+        table.add_column("缂栧彿", style="yellow", width=6)
+        table.add_column("鏂囦欢鍚?, style="cyan")
+        table.add_column("澶у皬", justify="right")
         for i, f in enumerate(files, 1):
             table.add_row(str(i), f.name, _fmt_size(f.stat().st_size))
         console.print(table)
-        console.print("[dim]也可以直接输入路径[/]")
+        console.print("[dim]涔熷彲浠ョ洿鎺ヨ緭鍏ヨ矾寰刐/]")
 
     choice = Prompt.ask(
-        "[bold]-> 输入编号或路径[/]",
+        "[bold]-> 杈撳叆缂栧彿鎴栬矾寰刐/]",
         default="1" if files else "",
     )
 
@@ -215,39 +229,39 @@ def _pick_worlds_file(
 
     p = Path(choice).resolve()
     if must_exist and not p.is_file():
-        console.print(f"[red]x 文件不存在: {choice}[/]")
+        console.print(f"[red]x 鏂囦欢涓嶅瓨鍦? {choice}[/]")
         return None
     if not p.name.endswith(".worlds"):
-        console.print("[red]x 文件扩展名必须为 .worlds[/]")
+        console.print("[red]x 鏂囦欢鎵╁睍鍚嶅繀椤讳负 .worlds[/]")
         return None
     return p
 
 
 def _pick_output_path(default_name: str = "output.worlds") -> Path:
-    """让用户输入输出路径。"""
-    console.print(f"\n[bold][-] 请指定输出文件路径[/]")
+    """璁╃敤鎴疯緭鍏ヨ緭鍑鸿矾寰勩€?""
+    console.print(f"\n[bold][-] 璇锋寚瀹氳緭鍑烘枃浠惰矾寰刐/]")
     path = Prompt.ask(
-        "[bold]-> 路径[/]",
+        "[bold]-> 璺緞[/]",
         default=default_name,
     )
     p = Path(path).resolve()
     if p.exists():
-        if not Confirm.ask(f"[yellow][!] 文件已存在: {p.name}，是否覆盖？[/]"):
+        if not Confirm.ask(f"[yellow][!] 鏂囦欢宸插瓨鍦? {p.name}锛屾槸鍚﹁鐩栵紵[/]"):
             return _pick_output_path(default_name)
     return p
 
 
 def _pick_compression() -> int:
-    """让用户选择压缩算法。"""
-    console.print(f"\n[bold][P] 选择压缩算法[/]")
+    """璁╃敤鎴烽€夋嫨鍘嬬缉绠楁硶銆?""
+    console.print(f"\n[bold][P] 閫夋嫨鍘嬬缉绠楁硶[/]")
     table = Table(box=box.SIMPLE, border_style="green")
-    table.add_column("编号", style="yellow", width=6)
-    table.add_column("算法", style="cyan", width=12)
-    table.add_column("说明", style="white")
-    table.add_row("1", "none", "不压缩（速度快，体积大）")
-    table.add_row("2", "zlib  [*]", "均衡压缩，速度与体积兼顾 [green]* 推荐[/]")
-    table.add_row("3", "lzma", "高压缩比，速度较慢")
-    table.add_row("4", "bz2", "较高压缩比，速度一般")
+    table.add_column("缂栧彿", style="yellow", width=6)
+    table.add_column("绠楁硶", style="cyan", width=12)
+    table.add_column("璇存槑", style="white")
+    table.add_row("1", "none", "涓嶅帇缂╋紙閫熷害蹇紝浣撶Н澶э級")
+    table.add_row("2", "zlib  [*]", "鍧囪　鍘嬬缉锛岄€熷害涓庝綋绉吋椤?[green]* 鎺ㄨ崘[/]")
+    table.add_row("3", "lzma", "楂樺帇缂╂瘮锛岄€熷害杈冩參")
+    table.add_row("4", "bz2", "杈冮珮鍘嬬缉姣旓紝閫熷害涓€鑸?)
     console.print(table)
 
     choices = {
@@ -256,24 +270,24 @@ def _pick_compression() -> int:
         "3": COMPRESSION_LZMA,
         "4": COMPRESSION_BZ2,
     }
-    choice = Prompt.ask("[bold]-> 请选择[/]", default="2")
+    choice = Prompt.ask("[bold]-> 璇烽€夋嫨[/]", default="2")
     return choices.get(choice.strip(), COMPRESSION_ZLIB)
 
 
 def _pick_encryption() -> tuple[int, Optional[str]]:
-    """让用户选择加密算法和密码。"""
-    console.print(f"\n[bold][E] 选择加密算法[/]")
+    """璁╃敤鎴烽€夋嫨鍔犲瘑绠楁硶鍜屽瘑鐮併€?""
+    console.print(f"\n[bold][E] 閫夋嫨鍔犲瘑绠楁硶[/]")
     table = Table(box=box.SIMPLE, border_style="green")
-    table.add_column("编号", style="yellow", width=6)
-    table.add_column("算法", style="cyan", width=16)
-    table.add_column("说明", style="white")
-    table.add_row("1", "none", "不加密")
-    table.add_row("2", "aes-128  [*]", "AES-128-GCM 加密 [green]* 推荐[/]")
-    table.add_row("3", "aes-256", "AES-256-GCM 加密（更高安全性）")
-    table.add_row("4", "chacha20", "ChaCha20-Poly1305 加密")
+    table.add_column("缂栧彿", style="yellow", width=6)
+    table.add_column("绠楁硶", style="cyan", width=16)
+    table.add_column("璇存槑", style="white")
+    table.add_row("1", "none", "涓嶅姞瀵?)
+    table.add_row("2", "aes-128  [*]", "AES-128-GCM 鍔犲瘑 [green]* 鎺ㄨ崘[/]")
+    table.add_row("3", "aes-256", "AES-256-GCM 鍔犲瘑锛堟洿楂樺畨鍏ㄦ€э級")
+    table.add_row("4", "chacha20", "ChaCha20-Poly1305 鍔犲瘑")
     console.print(table)
 
-    choice = Prompt.ask("[bold]-> 请选择[/]", default="1")
+    choice = Prompt.ask("[bold]-> 璇烽€夋嫨[/]", default="1")
     enc_map = {
         "1": ENCRYPTION_NONE,
         "2": ENCRYPTION_AES_128,
@@ -286,31 +300,31 @@ def _pick_encryption() -> tuple[int, Optional[str]]:
         return enc_code, None
 
     console.print()
-    password = Prompt.ask("[bold][*] 请输入加密密码[/]", password=True)
-    password2 = Prompt.ask("[bold][*] 请再次输入密码确认[/]", password=True)
+    password = Prompt.ask("[bold][*] 璇疯緭鍏ュ姞瀵嗗瘑鐮乕/]", password=True)
+    password2 = Prompt.ask("[bold][*] 璇峰啀娆¤緭鍏ュ瘑鐮佺‘璁/]", password=True)
 
     if password != password2:
-        console.print("[red]x 两次密码不一致，请重新设置[/]")
+        console.print("[red]x 涓ゆ瀵嗙爜涓嶄竴鑷达紝璇烽噸鏂拌缃甗/]")
         return _pick_encryption()
 
     if not password:
-        console.print("[red]x 密码不能为空[/]")
+        console.print("[red]x 瀵嗙爜涓嶈兘涓虹┖[/]")
         return _pick_encryption()
 
     return enc_code, password
 
 
-def _pick_password(prompt_text: str = "[*] 请输入解密密码") -> Optional[str]:
-    """让用户输入密码（解密用）。"""
+def _pick_password(prompt_text: str = "[*] 璇疯緭鍏ヨВ瀵嗗瘑鐮?) -> Optional[str]:
+    """璁╃敤鎴疯緭鍏ュ瘑鐮侊紙瑙ｅ瘑鐢級銆?""
     password = Prompt.ask(f"[bold]{prompt_text}[/]", password=True)
     return password if password else None
 
 
 # ======================================================================
-# 进度指示器
+# 杩涘害鎸囩ず鍣?
 # ======================================================================
 def _run_with_spinner(message: str, func, *args, **kwargs):
-    """在 spinner 动画中执行函数。"""
+    """鍦?spinner 鍔ㄧ敾涓墽琛屽嚱鏁般€?""
     with Progress(
         SpinnerColumn(spinner_name="dots"),
         TextColumn("[progress.description]{task.description}"),
@@ -320,69 +334,69 @@ def _run_with_spinner(message: str, func, *args, **kwargs):
         task = progress.add_task(f"[cyan]{message}...", total=None)
         try:
             result = func(*args, **kwargs)
-            progress.update(task, description=f"[green]v {message} 完成[/]")
+            progress.update(task, description=f"[green]v {message} 瀹屾垚[/]")
             return result
         except Exception as e:
-            progress.update(task, description=f"[red]x {message} 失败[/]")
+            progress.update(task, description=f"[red]x {message} 澶辫触[/]")
             raise e
 
 
 # ======================================================================
-# 各功能引导流程
+# 鍚勫姛鑳藉紩瀵兼祦绋?
 # ======================================================================
 
-# ─── 1. 打包 ──────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 1. 鎵撳寘 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 def guided_pack():
-    """引导式打包流程。"""
+    """寮曞寮忔墦鍖呮祦绋嬨€?""
     show_welcome()
     console.print(
         Panel(
-            "[bold][P] 打包向导[/]\n\n"
-            "本向导将带你完成以下步骤：\n"
-            "  [1] 选择要打包的游戏目录\n"
-            "  [2] 选择压缩算法\n"
-            "  [3] 选择加密方式\n"
-            "  [4] 确认并执行\n",
+            "[bold][P] 鎵撳寘鍚戝[/]\n\n"
+            "鏈悜瀵煎皢甯︿綘瀹屾垚浠ヤ笅姝ラ锛歕n"
+            "  [1] 閫夋嫨瑕佹墦鍖呯殑娓告垙鐩綍\n"
+            "  [2] 閫夋嫨鍘嬬缉绠楁硶\n"
+            "  [3] 閫夋嫨鍔犲瘑鏂瑰紡\n"
+            "  [4] 纭骞舵墽琛孿n",
             box=box.ROUNDED,
             border_style="green",
         )
     )
 
-    # 步骤 1：选择源目录
-    source = _pick_directory("[D] 步骤 1/4：选择要打包的游戏目录")
+    # 姝ラ 1锛氶€夋嫨婧愮洰褰?
+    source = _pick_directory("[D] 姝ラ 1/4锛氶€夋嫨瑕佹墦鍖呯殑娓告垙鐩綍")
     if not source:
         return
 
-    # 步骤 2：选择输出路径
+    # 姝ラ 2锛氶€夋嫨杈撳嚭璺緞
     output = _pick_output_path(f"{source.name}.worlds")
 
-    # 步骤 3：选择压缩
+    # 姝ラ 3锛氶€夋嫨鍘嬬缉
     compression = _pick_compression()
 
-    # 步骤 4：选择加密
+    # 姝ラ 4锛氶€夋嫨鍔犲瘑
     encryption, password = _pick_encryption()
 
-    # 确认摘要
+    # 纭鎽樿
     console.print()
     summary = Table(box=box.ROUNDED, border_style="cyan")
-    summary.add_column("项目", style="yellow", width=16)
-    summary.add_column("值", style="white")
-    summary.add_row("[bold]操作[/]", "[P] 打包")
-    summary.add_row("[bold]源目录[/]", str(source))
-    summary.add_row("[bold]输出文件[/]", str(output))
-    summary.add_row("[bold]压缩[/]", ["none", "zlib", "lzma", "bz2"][compression])
+    summary.add_column("椤圭洰", style="yellow", width=16)
+    summary.add_column("鍊?, style="white")
+    summary.add_row("[bold]鎿嶄綔[/]", "[P] 鎵撳寘")
+    summary.add_row("[bold]婧愮洰褰昜/]", str(source))
+    summary.add_row("[bold]杈撳嚭鏂囦欢[/]", str(output))
+    summary.add_row("[bold]鍘嬬缉[/]", ["none", "zlib", "lzma", "bz2"][compression])
     summary.add_row(
-        "[bold]加密[/]",
+        "[bold]鍔犲瘑[/]",
         ["none", "aes-128", "aes-256", "chacha20"][encryption]
-        + (" [dim](已设置密码)[/]" if password else ""),
+        + (" [dim](宸茶缃瘑鐮?[/]" if password else ""),
     )
-    console.print(Panel(summary, title="[bold][i] 操作确认[/]"))
+    console.print(Panel(summary, title="[bold][i] 鎿嶄綔纭[/]"))
 
-    if not Confirm.ask("[bold]>> 确认执行？[/]", default=True):
-        console.print("[yellow]已取消[/]")
+    if not Confirm.ask("[bold]>> 纭鎵ц锛焄/]", default=True):
+        console.print("[yellow]宸插彇娑圼/]")
         return
 
-    # 执行
+    # 鎵ц
     try:
         packer = WorldsPacker(
             compression=compression, encryption=encryption, password=password
@@ -397,71 +411,71 @@ def guided_pack():
             console=console,
         ) as progress:
             task = progress.add_task(
-                "[cyan]正在打包...", total=None
+                "[cyan]姝ｅ湪鎵撳寘...", total=None
             )
 
             header = packer.pack(str(source), str(output))
             progress.update(
                 task,
-                description=f"[green]v 打包完成！[/]",
+                description=f"[green]v 鎵撳寘瀹屾垚锛乕/]",
             )
 
-        # 结果展示
+        # 缁撴灉灞曠ず
         result = Table(box=box.SIMPLE, border_style="green")
-        result.add_column("指标", style="yellow", width=16)
-        result.add_column("数值", style="white")
-        result.add_row("[F] 入口数", str(header.entry_count))
-        result.add_row("[P] 原始大小", _fmt_size(header.total_unpacked_size))
-        result.add_row("[P] 打包大小", _fmt_size(header.total_packed_size))
+        result.add_column("鎸囨爣", style="yellow", width=16)
+        result.add_column("鏁板€?, style="white")
+        result.add_row("[F] 鍏ュ彛鏁?, str(header.entry_count))
+        result.add_row("[P] 鍘熷澶у皬", _fmt_size(header.total_unpacked_size))
+        result.add_row("[P] 鎵撳寘澶у皬", _fmt_size(header.total_packed_size))
         ratio = (
             (1 - header.total_packed_size / max(header.total_unpacked_size, 1))
             * 100
         )
-        result.add_row("[%] 压缩率", f"[green]{ratio:.1f}%[/]")
-        result.add_row("[@] 输出路径", str(output))
+        result.add_row("[%] 鍘嬬缉鐜?, f"[green]{ratio:.1f}%[/]")
+        result.add_row("[@] 杈撳嚭璺緞", str(output))
 
         console.print()
-        console.print(Panel(result, title="[bold green]✅ 操作成功[/]"))
-        console.print(f"\n[dim][!] 提示: 使用 [bold]worldspacker info {output.name}[/] 查看详细信息[/]")
+        console.print(Panel(result, title="[bold green]鉁?鎿嶄綔鎴愬姛[/]"))
+        console.print(f"\n[dim][!] 鎻愮ず: 浣跨敤 [bold]worldspacker info {output.name}[/] 鏌ョ湅璇︾粏淇℃伅[/]")
 
     except Exception as e:
-        console.print(f"\n[red]x 打包失败: {e}[/]")
+        console.print(f"\n[red]x 鎵撳寘澶辫触: {e}[/]")
 
 
-# ─── 2. 解包 ──────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 2. 瑙ｅ寘 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 def guided_unpack():
-    """引导式解包流程。"""
+    """寮曞寮忚В鍖呮祦绋嬨€?""
     show_welcome()
     console.print(
         Panel(
-            "[bold][X] 解包向导[/]\n\n"
-            "将 .worlds 文件解包为普通文件夹。\n"
-            "如果有加密，需要提供密码。\n",
+            "[bold][X] 瑙ｅ寘鍚戝[/]\n\n"
+            "灏?.worlds 鏂囦欢瑙ｅ寘涓烘櫘閫氭枃浠跺す銆俓n"
+            "濡傛灉鏈夊姞瀵嗭紝闇€瑕佹彁渚涘瘑鐮併€俓n",
             box=box.ROUNDED,
             border_style="green",
         )
     )
 
-    # 步骤 1：选择文件
-    worlds_file = _pick_worlds_file("[D] 步骤 1/3：选择要解包的 .worlds 文件")
+    # 姝ラ 1锛氶€夋嫨鏂囦欢
+    worlds_file = _pick_worlds_file("[D] 姝ラ 1/3锛氶€夋嫨瑕佽В鍖呯殑 .worlds 鏂囦欢")
     if not worlds_file:
         return
 
-    # 步骤 2：选择输出目录
-    default_out = worlds_file.stem  # 去掉 .worlds 后缀
-    console.print(f"\n[bold][D] 步骤 2/3：选择解包输出目录[/]")
-    output_dir = Prompt.ask("[bold]-> 输出目录[/]", default=default_out)
+    # 姝ラ 2锛氶€夋嫨杈撳嚭鐩綍
+    default_out = worlds_file.stem  # 鍘绘帀 .worlds 鍚庣紑
+    console.print(f"\n[bold][D] 姝ラ 2/3锛氶€夋嫨瑙ｅ寘杈撳嚭鐩綍[/]")
+    output_dir = Prompt.ask("[bold]-> 杈撳嚭鐩綍[/]", default=default_out)
     out_path = Path(output_dir).resolve()
 
     if out_path.exists():
         if not Confirm.ask(
-            f"[yellow][!] 目录已存在: {out_path.name}，可能覆盖已有文件，继续？[/]"
+            f"[yellow][!] 鐩綍宸插瓨鍦? {out_path.name}锛屽彲鑳借鐩栧凡鏈夋枃浠讹紝缁х画锛焄/]"
         ):
             return
 
-    # 步骤 3：密码（如果需要）
+    # 姝ラ 3锛氬瘑鐮侊紙濡傛灉闇€瑕侊級
     password = None
-    # 先快速检查是否需要密码
+    # 鍏堝揩閫熸鏌ユ槸鍚﹂渶瑕佸瘑鐮?
     from .models import WorldsHeader
     from .constants import HEADER_SIZE, ENCRYPTION_NONE
 
@@ -470,27 +484,27 @@ def guided_unpack():
     needs_password = hdr.encryption != ENCRYPTION_NONE
 
     if needs_password:
-        console.print(f"\n[bold][*] 步骤 3/3：输入解密密码[/]")
-        console.print(f"[yellow][i] 该文件使用了加密算法[/]")
+        console.print(f"\n[bold][*] 姝ラ 3/3锛氳緭鍏ヨВ瀵嗗瘑鐮乕/]")
+        console.print(f"[yellow][i] 璇ユ枃浠朵娇鐢ㄤ簡鍔犲瘑绠楁硶[/]")
         password = _pick_password()
     else:
-        console.print(f"\n[green][i] 文件未加密，无需密码[/]")
+        console.print(f"\n[green][i] 鏂囦欢鏈姞瀵嗭紝鏃犻渶瀵嗙爜[/]")
 
-    # 确认
+    # 纭
     summary = Table(box=box.ROUNDED, border_style="cyan")
-    summary.add_column("项目", style="yellow", width=16)
-    summary.add_column("值", style="white")
-    summary.add_row("[bold]操作[/]", "[X] 解包")
-    summary.add_row("[bold]源文件[/]", str(worlds_file))
-    summary.add_row("[bold]输出目录[/]", str(out_path))
-    summary.add_row("[bold]加密[/]", "是 [dim](已提供密码)[/]" if needs_password else "否")
-    console.print(Panel(summary, title="[bold][i] 操作确认[/]"))
+    summary.add_column("椤圭洰", style="yellow", width=16)
+    summary.add_column("鍊?, style="white")
+    summary.add_row("[bold]鎿嶄綔[/]", "[X] 瑙ｅ寘")
+    summary.add_row("[bold]婧愭枃浠禰/]", str(worlds_file))
+    summary.add_row("[bold]杈撳嚭鐩綍[/]", str(out_path))
+    summary.add_row("[bold]鍔犲瘑[/]", "鏄?[dim](宸叉彁渚涘瘑鐮?[/]" if needs_password else "鍚?)
+    console.print(Panel(summary, title="[bold][i] 鎿嶄綔纭[/]"))
 
-    if not Confirm.ask("[bold]>> 确认执行？[/]", default=True):
-        console.print("[yellow]已取消[/]")
+    if not Confirm.ask("[bold]>> 纭鎵ц锛焄/]", default=True):
+        console.print("[yellow]宸插彇娑圼/]")
         return
 
-    # 执行
+    # 鎵ц
     try:
         packer = WorldsPacker(password=password)
 
@@ -502,46 +516,46 @@ def guided_unpack():
             TimeElapsedColumn(),
             console=console,
         ) as progress:
-            task = progress.add_task("[cyan]正在解包...", total=None)
+            task = progress.add_task("[cyan]姝ｅ湪瑙ｅ寘...", total=None)
             header = packer.unpack(str(worlds_file), str(out_path))
-            progress.update(task, description="[green]v 解包完成！[/]")
+            progress.update(task, description="[green]v 瑙ｅ寘瀹屾垚锛乕/]")
 
         result = Table(box=box.SIMPLE, border_style="green")
-        result.add_column("指标", style="yellow", width=16)
-        result.add_column("数值", style="white")
-        result.add_row("[F] 入口数", str(header.entry_count))
-        result.add_row("[P] 原始大小", _fmt_size(header.total_unpacked_size))
-        result.add_row("[@] 输出目录", str(out_path))
+        result.add_column("鎸囨爣", style="yellow", width=16)
+        result.add_column("鏁板€?, style="white")
+        result.add_row("[F] 鍏ュ彛鏁?, str(header.entry_count))
+        result.add_row("[P] 鍘熷澶у皬", _fmt_size(header.total_unpacked_size))
+        result.add_row("[@] 杈撳嚭鐩綍", str(out_path))
         console.print()
-        console.print(Panel(result, title="[bold green]✅ 解包成功[/]"))
+        console.print(Panel(result, title="[bold green]鉁?瑙ｅ寘鎴愬姛[/]"))
 
     except Exception as e:
-        console.print(f"\n[red]x 解包失败: {e}[/]")
+        console.print(f"\n[red]x 瑙ｅ寘澶辫触: {e}[/]")
         if "tag" in str(e).lower():
             console.print(
-                "[yellow][!] 提示: 密码错误或文件已损坏，请检查密码是否正确[/]"
+                "[yellow][!] 鎻愮ず: 瀵嗙爜閿欒鎴栨枃浠跺凡鎹熷潖锛岃妫€鏌ュ瘑鐮佹槸鍚︽纭甗/]"
             )
 
 
-# ─── 3. 加密 ──────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 3. 鍔犲瘑 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 def guided_encrypt():
-    """引导式加密流程。"""
+    """寮曞寮忓姞瀵嗘祦绋嬨€?""
     show_welcome()
     console.print(
         Panel(
-            "[bold][E] 加密向导[/]\n\n"
-            "对已有的 .worlds 文件进行加密保护。\n"
-            "加密后会覆盖原文件或另存为新文件。\n",
+            "[bold][E] 鍔犲瘑鍚戝[/]\n\n"
+            "瀵瑰凡鏈夌殑 .worlds 鏂囦欢杩涜鍔犲瘑淇濇姢銆俓n"
+            "鍔犲瘑鍚庝細瑕嗙洊鍘熸枃浠舵垨鍙﹀瓨涓烘柊鏂囦欢銆俓n",
             box=box.ROUNDED,
             border_style="green",
         )
     )
 
-    worlds_file = _pick_worlds_file("[D] 步骤 1/3：选择要加密的 .worlds 文件")
+    worlds_file = _pick_worlds_file("[D] 姝ラ 1/3锛氶€夋嫨瑕佸姞瀵嗙殑 .worlds 鏂囦欢")
     if not worlds_file:
         return
 
-    # 检查是否已加密
+    # 妫€鏌ユ槸鍚﹀凡鍔犲瘑
     from .models import WorldsHeader
     from .constants import HEADER_SIZE, ENCRYPTION_NONE
 
@@ -549,31 +563,31 @@ def guided_encrypt():
         hdr = WorldsHeader.from_bytes(f.read(HEADER_SIZE))
 
     if hdr.encryption != ENCRYPTION_NONE:
-        console.print("[yellow][!] 该文件已加密，再次加密将套上一层加密[/]")
-        if not Confirm.ask("[bold]是否继续？[/]"):
+        console.print("[yellow][!] 璇ユ枃浠跺凡鍔犲瘑锛屽啀娆″姞瀵嗗皢濂椾笂涓€灞傚姞瀵哰/]")
+        if not Confirm.ask("[bold]鏄惁缁х画锛焄/]"):
             return
 
-    # 选择算法和密码
+    # 閫夋嫨绠楁硶鍜屽瘑鐮?
     encryption, password = _pick_encryption()
     if encryption == ENCRYPTION_NONE:
-        console.print("[red]x 请选择有效的加密算法[/]")
+        console.print("[red]x 璇烽€夋嫨鏈夋晥鐨勫姞瀵嗙畻娉昜/]")
         return
 
-    # 输出路径
+    # 杈撳嚭璺緞
     default_out = str(worlds_file.parent / f"{worlds_file.stem}_encrypted.worlds")
     output = _pick_output_path(default_out)
 
     summary = Table(box=box.ROUNDED, border_style="cyan")
-    summary.add_column("项目", style="yellow", width=16)
-    summary.add_column("值", style="white")
-    summary.add_row("[bold]操作[/]", "[E] 加密")
-    summary.add_row("[bold]源文件[/]", str(worlds_file))
-    summary.add_row("[bold]输出文件[/]", str(output))
-    summary.add_row("[bold]加密算法[/]", ["none", "aes-128", "aes-256", "chacha20"][encryption])
-    console.print(Panel(summary, title="[bold][i] 操作确认[/]"))
+    summary.add_column("椤圭洰", style="yellow", width=16)
+    summary.add_column("鍊?, style="white")
+    summary.add_row("[bold]鎿嶄綔[/]", "[E] 鍔犲瘑")
+    summary.add_row("[bold]婧愭枃浠禰/]", str(worlds_file))
+    summary.add_row("[bold]杈撳嚭鏂囦欢[/]", str(output))
+    summary.add_row("[bold]鍔犲瘑绠楁硶[/]", ["none", "aes-128", "aes-256", "chacha20"][encryption])
+    console.print(Panel(summary, title="[bold][i] 鎿嶄綔纭[/]"))
 
-    if not Confirm.ask("[bold]>> 确认执行？[/]", default=True):
-        console.print("[yellow]已取消[/]")
+    if not Confirm.ask("[bold]>> 纭鎵ц锛焄/]", default=True):
+        console.print("[yellow]宸插彇娑圼/]")
         return
 
     try:
@@ -587,7 +601,7 @@ def guided_encrypt():
             TimeElapsedColumn(),
             console=console,
         ) as progress:
-            task = progress.add_task("[cyan]正在加密...", total=None)
+            task = progress.add_task("[cyan]姝ｅ湪鍔犲瘑...", total=None)
 
             packer = WorldsPacker(password=password)
             with tempfile.TemporaryDirectory(prefix="worldspacker_") as tmpdir:
@@ -599,34 +613,34 @@ def guided_encrypt():
                 )
                 packer2.pack(tmpdir, str(output))
 
-            progress.update(task, description="[green]v 加密完成！[/]")
+            progress.update(task, description="[green]v 鍔犲瘑瀹屾垚锛乕/]")
 
-        console.print(f"\n[bold green]✅ 加密成功: {output}[/]")
-        console.print(f"[dim][*] 请牢记您的密码，丢失后无法恢复！[/]")
+        console.print(f"\n[bold green]鉁?鍔犲瘑鎴愬姛: {output}[/]")
+        console.print(f"[dim][*] 璇风墷璁版偍鐨勫瘑鐮侊紝涓㈠け鍚庢棤娉曟仮澶嶏紒[/]")
 
     except Exception as e:
-        console.print(f"\n[red]x 加密失败: {e}[/]")
+        console.print(f"\n[red]x 鍔犲瘑澶辫触: {e}[/]")
 
 
-# ─── 4. 解密 ──────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 4. 瑙ｅ瘑 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 def guided_decrypt():
-    """引导式解密流程。"""
+    """寮曞寮忚В瀵嗘祦绋嬨€?""
     show_welcome()
     console.print(
         Panel(
-            "[bold][D] 解密向导[/]\n\n"
-            "对已加密的 .worlds 文件进行解密。\n"
-            "需要提供正确的加密密码。\n",
+            "[bold][D] 瑙ｅ瘑鍚戝[/]\n\n"
+            "瀵瑰凡鍔犲瘑鐨?.worlds 鏂囦欢杩涜瑙ｅ瘑銆俓n"
+            "闇€瑕佹彁渚涙纭殑鍔犲瘑瀵嗙爜銆俓n",
             box=box.ROUNDED,
             border_style="green",
         )
     )
 
-    worlds_file = _pick_worlds_file("[D] 步骤 1/3：选择要解密的 .worlds 文件")
+    worlds_file = _pick_worlds_file("[D] 姝ラ 1/3锛氶€夋嫨瑕佽В瀵嗙殑 .worlds 鏂囦欢")
     if not worlds_file:
         return
 
-    # 检查是否已加密
+    # 妫€鏌ユ槸鍚﹀凡鍔犲瘑
     from .models import WorldsHeader
     from .constants import HEADER_SIZE, ENCRYPTION_NONE
 
@@ -634,28 +648,28 @@ def guided_decrypt():
         hdr = WorldsHeader.from_bytes(f.read(HEADER_SIZE))
 
     if hdr.encryption == ENCRYPTION_NONE:
-        console.print("[green][i] 该文件未加密，无需解密[/]")
+        console.print("[green][i] 璇ユ枃浠舵湭鍔犲瘑锛屾棤闇€瑙ｅ瘑[/]")
         return
 
-    # 密码
+    # 瀵嗙爜
     password = _pick_password()
     if not password:
         return
 
-    # 输出路径
+    # 杈撳嚭璺緞
     default_out = str(worlds_file.parent / f"{worlds_file.stem}_decrypted.worlds")
     output = _pick_output_path(default_out)
 
     summary = Table(box=box.ROUNDED, border_style="cyan")
-    summary.add_column("项目", style="yellow", width=16)
-    summary.add_column("值", style="white")
-    summary.add_row("[bold]操作[/]", "[D] 解密")
-    summary.add_row("[bold]源文件[/]", str(worlds_file))
-    summary.add_row("[bold]输出文件[/]", str(output))
-    console.print(Panel(summary, title="[bold][i] 操作确认[/]"))
+    summary.add_column("椤圭洰", style="yellow", width=16)
+    summary.add_column("鍊?, style="white")
+    summary.add_row("[bold]鎿嶄綔[/]", "[D] 瑙ｅ瘑")
+    summary.add_row("[bold]婧愭枃浠禰/]", str(worlds_file))
+    summary.add_row("[bold]杈撳嚭鏂囦欢[/]", str(output))
+    console.print(Panel(summary, title="[bold][i] 鎿嶄綔纭[/]"))
 
-    if not Confirm.ask("[bold]>> 确认执行？[/]", default=True):
-        console.print("[yellow]已取消[/]")
+    if not Confirm.ask("[bold]>> 纭鎵ц锛焄/]", default=True):
+        console.print("[yellow]宸插彇娑圼/]")
         return
 
     try:
@@ -669,7 +683,7 @@ def guided_decrypt():
             TimeElapsedColumn(),
             console=console,
         ) as progress:
-            task = progress.add_task("[cyan]正在解密...", total=None)
+            task = progress.add_task("[cyan]姝ｅ湪瑙ｅ瘑...", total=None)
 
             packer = WorldsPacker(password=password)
             with tempfile.TemporaryDirectory(prefix="worldspacker_") as tmpdir:
@@ -681,31 +695,31 @@ def guided_decrypt():
                 )
                 packer2.pack(tmpdir, str(output))
 
-            progress.update(task, description="[green]v 解密完成！[/]")
+            progress.update(task, description="[green]v 瑙ｅ瘑瀹屾垚锛乕/]")
 
-        console.print(f"\n[bold green]✅ 解密成功: {output}[/]")
+        console.print(f"\n[bold green]鉁?瑙ｅ瘑鎴愬姛: {output}[/]")
 
     except Exception as e:
-        console.print(f"\n[red]x 解密失败: {e}[/]")
+        console.print(f"\n[red]x 瑙ｅ瘑澶辫触: {e}[/]")
         if "tag" in str(e).lower():
-            console.print("[yellow][!] 提示: 密码错误，请重试[/]")
+            console.print("[yellow][!] 鎻愮ず: 瀵嗙爜閿欒锛岃閲嶈瘯[/]")
 
 
-# ─── 5. 查看信息 ──────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 5. 鏌ョ湅淇℃伅 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 def guided_info():
-    """引导式查看信息。"""
+    """寮曞寮忔煡鐪嬩俊鎭€?""
     show_welcome()
     console.print(
         Panel(
-            "[bold][i] 信息查看[/]\n\n"
-            "查看 .worlds 文件的详细信息，\n"
-            "包括文件列表、压缩比、加密方式等。\n",
+            "[bold][i] 淇℃伅鏌ョ湅[/]\n\n"
+            "鏌ョ湅 .worlds 鏂囦欢鐨勮缁嗕俊鎭紝\n"
+            "鍖呮嫭鏂囦欢鍒楄〃銆佸帇缂╂瘮銆佸姞瀵嗘柟寮忕瓑銆俓n",
             box=box.ROUNDED,
             border_style="green",
         )
     )
 
-    worlds_file = _pick_worlds_file("[D] 请选择要查看的 .worlds 文件")
+    worlds_file = _pick_worlds_file("[D] 璇烽€夋嫨瑕佹煡鐪嬬殑 .worlds 鏂囦欢")
     if not worlds_file:
         return
 
@@ -714,30 +728,30 @@ def guided_info():
 
         with Progress(
             SpinnerColumn(spinner_name="dots"),
-            TextColumn("[cyan]正在读取文件信息...[/]"),
+            TextColumn("[cyan]姝ｅ湪璇诲彇鏂囦欢淇℃伅...[/]"),
             console=console,
             transient=True,
         ) as progress:
             progress.add_task("", total=None)
             meta = packer.info(str(worlds_file))
 
-        # ── 基本信息面板 ──
+        # 鈹€鈹€ 鍩烘湰淇℃伅闈㈡澘 鈹€鈹€
         info_table = Table(box=box.ROUNDED, border_style="cyan")
-        info_table.add_column("属性", style="yellow", width=18)
-        info_table.add_column("值", style="white")
-        info_table.add_row("[bold]文件路径[/]", meta["file_path"])
-        info_table.add_row("[bold]文件大小[/]", _fmt_size(meta["file_size"]))
-        info_table.add_row("[bold]格式版本[/]", f"v{meta['version']}")
-        info_table.add_row("[bold]压缩算法[/]", meta["compression"])
-        info_table.add_row("[bold]加密算法[/]", meta["encryption"])
-        info_table.add_row("[bold]入口数量[/]", str(meta["entry_count"]))
-        info_table.add_row("[bold]原始总大小[/]", _fmt_size(meta["total_unpacked_size"]))
-        info_table.add_row("[bold]打包总大小[/]", _fmt_size(meta["total_packed_size"]))
+        info_table.add_column("灞炴€?, style="yellow", width=18)
+        info_table.add_column("鍊?, style="white")
+        info_table.add_row("[bold]鏂囦欢璺緞[/]", meta["file_path"])
+        info_table.add_row("[bold]鏂囦欢澶у皬[/]", _fmt_size(meta["file_size"]))
+        info_table.add_row("[bold]鏍煎紡鐗堟湰[/]", f"v{meta['version']}")
+        info_table.add_row("[bold]鍘嬬缉绠楁硶[/]", meta["compression"])
+        info_table.add_row("[bold]鍔犲瘑绠楁硶[/]", meta["encryption"])
+        info_table.add_row("[bold]鍏ュ彛鏁伴噺[/]", str(meta["entry_count"]))
+        info_table.add_row("[bold]鍘熷鎬诲ぇ灏廩/]", _fmt_size(meta["total_unpacked_size"]))
+        info_table.add_row("[bold]鎵撳寘鎬诲ぇ灏廩/]", _fmt_size(meta["total_packed_size"]))
 
         console.print()
-        console.print(Panel(info_table, title="[bold][F] 文件概览[/]"))
+        console.print(Panel(info_table, title="[bold][F] 鏂囦欢姒傝[/]"))
 
-        # ── 文件列表 ──
+        # 鈹€鈹€ 鏂囦欢鍒楄〃 鈹€鈹€
         if meta["files"]:
             file_table = Table(
                 box=box.SIMPLE,
@@ -745,18 +759,18 @@ def guided_info():
                 header_style="bold cyan",
             )
             file_table.add_column("", width=4)
-            file_table.add_column("文件名", style="white", no_wrap=True)
-            file_table.add_column("原始大小", justify="right")
-            file_table.add_column("打包大小", justify="right")
-            file_table.add_column("压缩比", justify="right")
-            file_table.add_column("压缩", justify="center")
-            file_table.add_column("加密", justify="center")
+            file_table.add_column("鏂囦欢鍚?, style="white", no_wrap=True)
+            file_table.add_column("鍘熷澶у皬", justify="right")
+            file_table.add_column("鎵撳寘澶у皬", justify="right")
+            file_table.add_column("鍘嬬缉姣?, justify="right")
+            file_table.add_column("鍘嬬缉", justify="center")
+            file_table.add_column("鍔犲瘑", justify="center")
 
             for f in meta["files"]:
                 icon = "[D]" if f["type"] == "dir" else "[F]"
                 ratio = _fmt_ratio(f["unpacked_size"], f["packed_size"])
-                comp = "[P]" if f["compression"] != "none" else "—"
-                enc = "[E]" if f["encryption"] != "none" else "—"
+                comp = "[P]" if f["compression"] != "none" else "鈥?
+                enc = "[E]" if f["encryption"] != "none" else "鈥?
                 file_table.add_row(
                     icon,
                     f["name"],
@@ -768,9 +782,9 @@ def guided_info():
                 )
 
             console.print()
-            console.print(Panel(file_table, title="[bold][X] 文件列表[/]"))
+            console.print(Panel(file_table, title="[bold][X] 鏂囦欢鍒楄〃[/]"))
 
-        # ── 压缩效率 ──
+        # 鈹€鈹€ 鍘嬬缉鏁堢巼 鈹€鈹€
         if meta["total_unpacked_size"] > 0:
             ratio = (
                 (1 - meta["total_packed_size"] / meta["total_unpacked_size"]) * 100
@@ -779,28 +793,28 @@ def guided_info():
             console.print()
             console.print(
                 Panel(
-                    f"[bold green][%] 压缩效率: {ratio:.1f}%[/]  "
-                    f"节省了 [yellow]{_fmt_size(saved)}[/] 空间",
+                    f"[bold green][%] 鍘嬬缉鏁堢巼: {ratio:.1f}%[/]  "
+                    f"鑺傜渷浜?[yellow]{_fmt_size(saved)}[/] 绌洪棿",
                     border_style="green",
                 )
             )
 
     except Exception as e:
-        console.print(f"\n[red]x 读取信息失败: {e}[/]")
+        console.print(f"\n[red]x 璇诲彇淇℃伅澶辫触: {e}[/]")
 
 
 # ======================================================================
-# 入口
+# 鍏ュ彛
 # ======================================================================
 def run_interactive():
-    """运行交互式 CLI。"""
+    """杩愯浜や簰寮?CLI銆?""
     try:
         while True:
             show_welcome()
             choice = show_main_menu()
 
             if choice.lower() in ("q", "quit", "exit"):
-                console.print("\n[cyan][bye] 感谢使用 WorldsPacker，再见！[/]")
+                console.print("\n[cyan][bye] 鎰熻阿浣跨敤 WorldsPacker锛屽啀瑙侊紒[/]")
                 break
 
             try:
@@ -815,16 +829,17 @@ def run_interactive():
                 elif choice == "5":
                     guided_info()
                 else:
-                    console.print("[red]x 无效选择，请重新输入[/]")
+                    console.print("[red]x 鏃犳晥閫夋嫨锛岃閲嶆柊杈撳叆[/]")
 
             except KeyboardInterrupt:
-                console.print("\n[yellow][!] 操作已取消[/]")
+                console.print("\n[yellow][!] 鎿嶄綔宸插彇娑圼/]")
             except Exception as e:
-                console.print(f"\n[red]x 发生错误: {e}[/]")
+                console.print(f"\n[red]x 鍙戠敓閿欒: {e}[/]")
 
             if choice.lower() not in ("q", "quit", "exit"):
                 console.print()
-                Confirm.ask("[dim]按 Enter 返回主菜单...[/]", default=True)
+                Confirm.ask("[dim]鎸?Enter 杩斿洖涓昏彍鍗?..[/]", default=True)
 
     except KeyboardInterrupt:
-        console.print("\n\n[cyan][bye] 感谢使用 WorldsPacker，再见！[/]")
+        console.print("\n\n[cyan][bye] 鎰熻阿浣跨敤 WorldsPacker锛屽啀瑙侊紒[/]")
+

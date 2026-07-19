@@ -1,12 +1,26 @@
+﻿# Copyright (C) 2026 xzclin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-WorldsPacker — CLI 命令行入口
+WorldsPacker 鈥?CLI 鍛戒护琛屽叆鍙?
 
-提供以下子命令:
-  pack      将目录打包为 .worlds 文件
-  unpack    解包 .worlds 文件到目录
-  encrypt   加密 .worlds 文件
-  decrypt   解密 .worlds 文件
-  info      查看 .worlds 文件信息
+鎻愪緵浠ヤ笅瀛愬懡浠?
+  pack      灏嗙洰褰曟墦鍖呬负 .worlds 鏂囦欢
+  unpack    瑙ｅ寘 .worlds 鏂囦欢鍒扮洰褰?
+  encrypt   鍔犲瘑 .worlds 鏂囦欢
+  decrypt   瑙ｅ瘑 .worlds 鏂囦欢
+  info      鏌ョ湅 .worlds 鏂囦欢淇℃伅
 """
 
 from __future__ import annotations
@@ -32,7 +46,7 @@ from .constants import (
 )
 from .packer import WorldsPacker
 
-# ─── 尝试加载交互模式 ────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 灏濊瘯鍔犺浇浜や簰妯″紡 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 try:
     from .interactive import run_interactive
 
@@ -41,7 +55,7 @@ except ImportError:
     HAS_INTERACTIVE = False
 
 
-# ─── 压缩算法选项 ────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 鍘嬬缉绠楁硶閫夐」 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 COMPRESSION_OPTIONS = {
     "none": COMPRESSION_NONE,
     "zlib": COMPRESSION_ZLIB,
@@ -49,7 +63,7 @@ COMPRESSION_OPTIONS = {
     "bz2": COMPRESSION_BZ2,
 }
 
-# ─── 加密算法选项 ────────────────────────────────────────────────────────
+# 鈹€鈹€鈹€ 鍔犲瘑绠楁硶閫夐」 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 ENCRYPTION_OPTIONS = {
     "none": ENCRYPTION_NONE,
     "aes-128": ENCRYPTION_AES_128,
@@ -59,37 +73,37 @@ ENCRYPTION_OPTIONS = {
 
 
 def _validate_worlds_file(ctx: click.Context, param: click.Parameter, value: str) -> str:
-    """校验 .worlds 文件扩展名。"""
+    """鏍￠獙 .worlds 鏂囦欢鎵╁睍鍚嶃€?""
     if not value.endswith(".worlds"):
-        raise click.BadParameter("文件扩展名必须为 .worlds", param=param)
+        raise click.BadParameter("鏂囦欢鎵╁睍鍚嶅繀椤讳负 .worlds", param=param)
     return value
 
 
 # ======================================================================
-# 主 CLI 组
+# 涓?CLI 缁?
 # ======================================================================
 @click.group(invoke_without_command=True)
 @click.option(
     "-i", "--interactive",
     is_flag=True,
     default=False,
-    help="进入交互式引导模式",
+    help="杩涘叆浜や簰寮忓紩瀵兼ā寮?,
 )
 @click.version_option(version=__version__, prog_name="WorldsPacker")
 @click.pass_context
 def cli(ctx, interactive):
-    """WorldsPacker — Worlds 游戏平台 .worlds 格式文件生产打包加密一站式工具。
+    """WorldsPacker 鈥?Worlds 娓告垙骞冲彴 .worlds 鏍煎紡鏂囦欢鐢熶骇鎵撳寘鍔犲瘑涓€绔欏紡宸ュ叿銆?
 
-    直接运行（不加子命令）自动进入交互式引导模式，小白也能轻松上手。
-    加子命令可快速执行（适合高手）。
+    鐩存帴杩愯锛堜笉鍔犲瓙鍛戒护锛夎嚜鍔ㄨ繘鍏ヤ氦浜掑紡寮曞妯″紡锛屽皬鐧戒篃鑳借交鏉句笂鎵嬨€?
+    鍔犲瓙鍛戒护鍙揩閫熸墽琛岋紙閫傚悎楂樻墜锛夈€?
     """
-    # 没有子命令时，进入交互模式
+    # 娌℃湁瀛愬懡浠ゆ椂锛岃繘鍏ヤ氦浜掓ā寮?
     if ctx.invoked_subcommand is None:
         if HAS_INTERACTIVE:
             run_interactive()
         else:
             click.echo(
-                "交互模式需要 rich 库，请执行: pip install rich",
+                "浜や簰妯″紡闇€瑕?rich 搴擄紝璇锋墽琛? pip install rich",
                 err=True,
             )
             ctx.exit(1)
@@ -105,43 +119,43 @@ def cli(ctx, interactive):
     "-c", "--compression",
     type=click.Choice(list(COMPRESSION_OPTIONS.keys()), case_sensitive=False),
     default="zlib",
-    help="压缩算法 (默认: zlib)",
+    help="鍘嬬缉绠楁硶 (榛樿: zlib)",
     show_default=True,
 )
 @click.option(
     "-e", "--encryption",
     type=click.Choice(list(ENCRYPTION_OPTIONS.keys()), case_sensitive=False),
     default="none",
-    help="加密算法 (默认: none)",
+    help="鍔犲瘑绠楁硶 (榛樿: none)",
     show_default=True,
 )
-@click.option("-p", "--password", type=str, default=None, help="加密密码")
+@click.option("-p", "--password", type=str, default=None, help="鍔犲瘑瀵嗙爜")
 def pack(source, output, compression, encryption, password):
-    """将 SOURCE 目录打包为 .worlds 文件。"""
+    """灏?SOURCE 鐩綍鎵撳寘涓?.worlds 鏂囦欢銆?""
     comp_code = COMPRESSION_OPTIONS[compression]
     enc_code = ENCRYPTION_OPTIONS[encryption]
 
     if enc_code != ENCRYPTION_NONE and not password:
-        click.echo("错误: 使用加密时必须提供 --password 参数", err=True)
+        click.echo("閿欒: 浣跨敤鍔犲瘑鏃跺繀椤绘彁渚?--password 鍙傛暟", err=True)
         sys.exit(1)
     if enc_code == ENCRYPTION_NONE and password:
-        click.echo("警告: 提供了密码但未启用加密 (--encryption none)，密码将被忽略", err=True)
+        click.echo("璀﹀憡: 鎻愪緵浜嗗瘑鐮佷絾鏈惎鐢ㄥ姞瀵?(--encryption none)锛屽瘑鐮佸皢琚拷鐣?, err=True)
 
     packer = WorldsPacker(compression=comp_code, encryption=enc_code, password=password)
     try:
         header = packer.pack(source, output)
-        click.echo(f"✓ 打包完成: {output}")
-        click.echo(f"  · 入口数量: {header.entry_count}")
-        click.echo(f"  · 原始大小: {_fmt_size(header.total_unpacked_size)}")
-        click.echo(f"  · 打包大小: {_fmt_size(header.total_packed_size)}")
+        click.echo(f"鉁?鎵撳寘瀹屾垚: {output}")
+        click.echo(f"  路 鍏ュ彛鏁伴噺: {header.entry_count}")
+        click.echo(f"  路 鍘熷澶у皬: {_fmt_size(header.total_unpacked_size)}")
+        click.echo(f"  路 鎵撳寘澶у皬: {_fmt_size(header.total_packed_size)}")
         ratio = (
             (1 - header.total_packed_size / max(header.total_unpacked_size, 1)) * 100
         )
-        click.echo(f"  · 压缩率: {ratio:.1f}%")
-        click.echo(f"  · 压缩算法: {compression}")
-        click.echo(f"  · 加密算法: {encryption}")
+        click.echo(f"  路 鍘嬬缉鐜? {ratio:.1f}%")
+        click.echo(f"  路 鍘嬬缉绠楁硶: {compression}")
+        click.echo(f"  路 鍔犲瘑绠楁硶: {encryption}")
     except Exception as e:
-        click.echo(f"✗ 打包失败: {e}", err=True)
+        click.echo(f"鉁?鎵撳寘澶辫触: {e}", err=True)
         sys.exit(1)
 
 
@@ -151,18 +165,18 @@ def pack(source, output, compression, encryption, password):
 @cli.command()
 @click.argument("worlds_file", type=click.Path(exists=True, dir_okay=False), callback=_validate_worlds_file)
 @click.argument("output_dir", type=click.Path())
-@click.option("-p", "--password", type=str, default=None, help="解密密码")
+@click.option("-p", "--password", type=str, default=None, help="瑙ｅ瘑瀵嗙爜")
 def unpack(worlds_file, output_dir, password):
-    """将 .worlds 文件解包到 OUTPUT_DIR 目录。"""
+    """灏?.worlds 鏂囦欢瑙ｅ寘鍒?OUTPUT_DIR 鐩綍銆?""
     packer = WorldsPacker(password=password)
     try:
         header = packer.unpack(worlds_file, output_dir)
-        click.echo(f"✓ 解包完成: {output_dir}")
-        click.echo(f"  · 入口数量: {header.entry_count}")
-        click.echo(f"  · 原始大小: {_fmt_size(header.total_unpacked_size)}")
-        click.echo(f"  · 打包大小: {_fmt_size(header.total_packed_size)}")
+        click.echo(f"鉁?瑙ｅ寘瀹屾垚: {output_dir}")
+        click.echo(f"  路 鍏ュ彛鏁伴噺: {header.entry_count}")
+        click.echo(f"  路 鍘熷澶у皬: {_fmt_size(header.total_unpacked_size)}")
+        click.echo(f"  路 鎵撳寘澶у皬: {_fmt_size(header.total_packed_size)}")
     except Exception as e:
-        click.echo(f"✗ 解包失败: {e}", err=True)
+        click.echo(f"鉁?瑙ｅ寘澶辫触: {e}", err=True)
         sys.exit(1)
 
 
@@ -175,23 +189,23 @@ def unpack(worlds_file, output_dir, password):
     "-a", "--algorithm",
     type=click.Choice(["aes-128", "aes-256", "chacha20"], case_sensitive=False),
     default="aes-256",
-    help="加密算法 (默认: aes-256)",
+    help="鍔犲瘑绠楁硶 (榛樿: aes-256)",
     show_default=True,
 )
-@click.option("-p", "--password", type=str, required=True, help="加密密码")
-@click.option("-o", "--output", type=click.Path(), default=None, help="输出文件路径（默认覆盖原文件）")
+@click.option("-p", "--password", type=str, required=True, help="鍔犲瘑瀵嗙爜")
+@click.option("-o", "--output", type=click.Path(), default=None, help="杈撳嚭鏂囦欢璺緞锛堥粯璁よ鐩栧師鏂囦欢锛?)
 def encrypt(worlds_file, algorithm, password, output):
-    """加密已存在的 .worlds 文件。"""
+    """鍔犲瘑宸插瓨鍦ㄧ殑 .worlds 鏂囦欢銆?""
     enc_code = ENCRYPTION_OPTIONS[algorithm]
     output_path = output or worlds_file
 
     packer = WorldsPacker(encryption=enc_code, password=password)
     try:
-        # 先解包到临时目录
+        # 鍏堣В鍖呭埌涓存椂鐩綍
         import tempfile
         with tempfile.TemporaryDirectory(prefix="worldspacker_") as tmpdir:
             header = packer.unpack(worlds_file, tmpdir)
-            # 用加密方式重新打包
+            # 鐢ㄥ姞瀵嗘柟寮忛噸鏂版墦鍖?
             packer2 = WorldsPacker(
                 compression=header.compression,
                 encryption=enc_code,
@@ -199,10 +213,10 @@ def encrypt(worlds_file, algorithm, password, output):
             )
             packer2.pack(tmpdir, output_path)
 
-        click.echo(f"✓ 加密完成: {output_path}")
-        click.echo(f"  · 算法: {algorithm}")
+        click.echo(f"鉁?鍔犲瘑瀹屾垚: {output_path}")
+        click.echo(f"  路 绠楁硶: {algorithm}")
     except Exception as e:
-        click.echo(f"✗ 加密失败: {e}", err=True)
+        click.echo(f"鉁?鍔犲瘑澶辫触: {e}", err=True)
         sys.exit(1)
 
 
@@ -211,10 +225,10 @@ def encrypt(worlds_file, algorithm, password, output):
 # ======================================================================
 @cli.command()
 @click.argument("worlds_file", type=click.Path(exists=True, dir_okay=False), callback=_validate_worlds_file)
-@click.option("-p", "--password", type=str, required=True, help="解密密码")
-@click.option("-o", "--output", type=click.Path(), default=None, help="输出文件路径（默认覆盖原文件）")
+@click.option("-p", "--password", type=str, required=True, help="瑙ｅ瘑瀵嗙爜")
+@click.option("-o", "--output", type=click.Path(), default=None, help="杈撳嚭鏂囦欢璺緞锛堥粯璁よ鐩栧師鏂囦欢锛?)
 def decrypt(worlds_file, password, output):
-    """解密已加密的 .worlds 文件。"""
+    """瑙ｅ瘑宸插姞瀵嗙殑 .worlds 鏂囦欢銆?""
     output_path = output or worlds_file
 
     packer = WorldsPacker(password=password)
@@ -229,9 +243,9 @@ def decrypt(worlds_file, password, output):
             )
             packer2.pack(tmpdir, output_path)
 
-        click.echo(f"✓ 解密完成: {output_path}")
+        click.echo(f"鉁?瑙ｅ瘑瀹屾垚: {output_path}")
     except Exception as e:
-        click.echo(f"✗ 解密失败: {e}", err=True)
+        click.echo(f"鉁?瑙ｅ瘑澶辫触: {e}", err=True)
         sys.exit(1)
 
 
@@ -241,34 +255,34 @@ def decrypt(worlds_file, password, output):
 @cli.command()
 @click.argument("worlds_file", type=click.Path(exists=True, dir_okay=False), callback=_validate_worlds_file)
 def info(worlds_file):
-    """查看 .worlds 文件详细信息。"""
+    """鏌ョ湅 .worlds 鏂囦欢璇︾粏淇℃伅銆?""
     packer = WorldsPacker()
     try:
         meta = packer.info(worlds_file)
     except Exception as e:
-        click.echo(f"✗ 读取信息失败: {e}", err=True)
+        click.echo(f"鉁?璇诲彇淇℃伅澶辫触: {e}", err=True)
         sys.exit(1)
 
-    click.echo("━" * 50)
-    click.echo(f"  WorldsPacker — .worlds 文件信息")
-    click.echo("━" * 50)
-    click.echo(f"  文件路径:     {meta['file_path']}")
-    click.echo(f"  文件大小:     {_fmt_size(meta['file_size'])}")
-    click.echo(f"  格式版本:     v{meta['version']}")
-    click.echo(f"  压缩算法:     {meta['compression']}")
-    click.echo(f"  加密算法:     {meta['encryption']}")
-    click.echo(f"  入口数量:     {meta['entry_count']}")
-    click.echo(f"  原始总大小:   {_fmt_size(meta['total_unpacked_size'])}")
-    click.echo(f"  打包总大小:   {_fmt_size(meta['total_packed_size'])}")
-    click.echo(f"  时间戳:       {meta['timestamp']}")
-    click.echo("━" * 50)
+    click.echo("鈹? * 50)
+    click.echo(f"  WorldsPacker 鈥?.worlds 鏂囦欢淇℃伅")
+    click.echo("鈹? * 50)
+    click.echo(f"  鏂囦欢璺緞:     {meta['file_path']}")
+    click.echo(f"  鏂囦欢澶у皬:     {_fmt_size(meta['file_size'])}")
+    click.echo(f"  鏍煎紡鐗堟湰:     v{meta['version']}")
+    click.echo(f"  鍘嬬缉绠楁硶:     {meta['compression']}")
+    click.echo(f"  鍔犲瘑绠楁硶:     {meta['encryption']}")
+    click.echo(f"  鍏ュ彛鏁伴噺:     {meta['entry_count']}")
+    click.echo(f"  鍘熷鎬诲ぇ灏?   {_fmt_size(meta['total_unpacked_size'])}")
+    click.echo(f"  鎵撳寘鎬诲ぇ灏?   {_fmt_size(meta['total_packed_size'])}")
+    click.echo(f"  鏃堕棿鎴?       {meta['timestamp']}")
+    click.echo("鈹? * 50)
 
     if meta["files"]:
-        click.echo(f"\n  文件列表:")
-        click.echo(f"  {'类型':<6} {'压缩比':<10} {'原始大小':<12} {'打包大小':<12} {'文件名':<}")
+        click.echo(f"\n  鏂囦欢鍒楄〃:")
+        click.echo(f"  {'绫诲瀷':<6} {'鍘嬬缉姣?:<10} {'鍘熷澶у皬':<12} {'鎵撳寘澶у皬':<12} {'鏂囦欢鍚?:<}")
         click.echo(f"  {'-'*4:<6} {'-'*8:<10} {'-'*10:<12} {'-'*10:<12} {'-'*20:<}")
         for f in meta["files"]:
-            ftype = "📁" if f["type"] == "dir" else "📄"
+            ftype = "馃搧" if f["type"] == "dir" else "馃搫"
             ratio_str = _fmt_ratio(f["unpacked_size"], f["packed_size"])
             click.echo(
                 f"  {ftype:<6} {ratio_str:<10} "
@@ -277,14 +291,14 @@ def info(worlds_file):
                 f"{f['name']}"
             )
 
-    click.echo("━" * 50)
+    click.echo("鈹? * 50)
 
 
 # ======================================================================
-# 辅助工具
+# 杈呭姪宸ュ叿
 # ======================================================================
 def _fmt_size(size: int) -> str:
-    """人类可读的文件大小。"""
+    """浜虹被鍙鐨勬枃浠跺ぇ灏忋€?""
     for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
         if abs(size) < 1024:
             return f"{size:.1f} {unit}" if unit != "B" else f"{size} B"
@@ -293,7 +307,7 @@ def _fmt_size(size: int) -> str:
 
 
 def _fmt_ratio(unpacked: int, packed: int) -> str:
-    """格式化压缩比。"""
+    """鏍煎紡鍖栧帇缂╂瘮銆?""
     if unpacked == 0:
         return "   -  "
     ratio = packed / unpacked * 100
@@ -301,7 +315,8 @@ def _fmt_ratio(unpacked: int, packed: int) -> str:
 
 
 # ======================================================================
-# 入口
+# 鍏ュ彛
 # ======================================================================
 if __name__ == "__main__":
     cli()
+
